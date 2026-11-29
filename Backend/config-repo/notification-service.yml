@@ -1,0 +1,9 @@
+# MS7 – notification-service (Yassmine Gragba)
+server:
+  port: 8087
+spring:
+  datasource:
+    url: jdbc:h2:mem:notificationdb
+  h2:
+    console:
+      enabled: true

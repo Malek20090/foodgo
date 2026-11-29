@@ -1,0 +1,9 @@
+# MS1 – restaurant-service (Hanin Saidi)
+server:
+  port: 8081
+spring:
+  datasource:
+    url: jdbc:h2:mem:restaurantdb
+  h2:
+    console:
+      enabled: true

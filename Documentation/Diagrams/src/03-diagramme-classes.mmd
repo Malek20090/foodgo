@@ -1,0 +1,164 @@
+---
+title: FoodGo – Diagramme de classes (une base par microservice)
+---
+classDiagram
+  direction LR
+
+  namespace MS1_restaurant_service_H2 {
+    class Restaurant {
+      Long id
+      String name
+      String description
+      String address
+      String city
+      String phone
+      String ownerId
+      RestaurantStatus status
+      String openingHours
+      String imageUrl
+      double averageRating
+      int reviewCount
+    }
+    class Category {
+      Long id
+      String name
+    }
+    class Dish {
+      Long id
+      String name
+      String description
+      BigDecimal price
+      boolean available
+      String imageUrl
+    }
+  }
+
+  namespace MS2_order_service_H2 {
+    class Order {
+      Long id
+      String customerId
+      Long restaurantId
+      String deliveryAddress
+      BigDecimal totalAmount
+      OrderStatus status
+      LocalDateTime createdAt
+    }
+    class OrderLine {
+      Long id
+      Long dishId
+      String dishName
+      BigDecimal unitPrice
+      int quantity
+    }
+  }
+
+  namespace MS3_delivery_service_H2 {
+    class Courier {
+      Long id
+      String keycloakId
+      String fullName
+      String phone
+      VehicleType vehicleType
+      boolean available
+    }
+    class Delivery {
+      Long id
+      Long orderId
+      String pickupAddress
+      String deliveryAddress
+      DeliveryStatus status
+      LocalDateTime assignedAt
+      LocalDateTime deliveredAt
+    }
+  }
+
+  namespace MS4_payment_service_MySQL {
+    class Payment {
+      Long id
+      Long orderId
+      String customerId
+      BigDecimal amount
+      PaymentMethod method
+      PaymentStatus status
+      String transactionRef
+      LocalDateTime paidAt
+    }
+    class Refund {
+      Long id
+      BigDecimal amount
+      String reason
+      LocalDateTime createdAt
+    }
+  }
+
+  namespace MS6_review_service_H2 {
+    class Review {
+      Long id
+      Long orderId
+      String customerId
+      Long restaurantId
+      Long courierId
+      int restaurantRating
+      int courierRating
+      String comment
+      boolean visible
+      LocalDateTime createdAt
+    }
+  }
+
+  namespace MS7_notification_service_H2 {
+    class Notification {
+      Long id
+      String recipientId
+      String recipientRole
+      NotificationType type
+      String title
+      String message
+      Long orderId
+      boolean read
+      LocalDateTime createdAt
+    }
+    class NotificationPreference {
+      Long id
+      String userId
+      boolean emailEnabled
+      boolean pushEnabled
+    }
+  }
+
+  namespace MS5_tracking_service_MongoDB {
+    class TrackingEvent {
+      <<document>>
+      String id
+      Long orderId
+      String type
+      String status
+      String actor
+      Instant timestamp
+      Map payload
+    }
+    class CourierPosition {
+      <<document>>
+      String id
+      Long courierId
+      Long orderId
+      GeoJsonPoint location
+      Instant timestamp
+    }
+  }
+
+  Restaurant "1" --> "*" Category
+  Category "1" --> "*" Dish
+  Order "1" *-- "1..*" OrderLine
+  Courier "1" --> "*" Delivery
+  Payment "1" --> "0..1" Refund
+
+  OrderLine ..> Dish : dishId (référence)
+  Order ..> Restaurant : restaurantId
+  Delivery ..> Order : orderId
+  Payment ..> Order : orderId
+  TrackingEvent ..> Order : orderId
+  Review ..> Order : orderId
+  Review ..> Restaurant : restaurantId
+  Review ..> Courier : courierId
+  Notification ..> Order : orderId

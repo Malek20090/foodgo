@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1110" viewBox="0 0 1480 1110" font-family="Inter, DejaVu Sans, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="a9a9a9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker>
+<marker id="s9a9a9a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9a9a9a"/></marker>
+<marker id="a3a3a3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3a3a3a"/></marker>
+<marker id="s3a3a3a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#3a3a3a"/></marker>
+<marker id="a1f6feb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/></marker>
+<marker id="s1f6feb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1f6feb"/></marker>
+<marker id="ae08a00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e08a00"/></marker>
+<marker id="se08a00" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#e08a00"/></marker>
+<marker id="ab00000" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b00000"/></marker>
+<marker id="sb00000" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b00000"/></marker>
+</defs>
+<rect width="1480" height="1110" fill="white"/>
+<text x="740.0" y="44" text-anchor="middle" font-size="26" font-weight="800" fill="#3a3a3a">FoodGo – Architecture globale</text>
+<text x="740.0" y="70" text-anchor="middle" font-size="13" font-weight="400" fill="#777">Plateforme de livraison de repas · Spring Boot · Spring Cloud · Keycloak · RabbitMQ · Docker Compose</text>
+<rect x="270" y="100" width="1180" height="880" rx="16" fill="none" stroke="#b00000" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="290" y="130" text-anchor="start" font-size="15" font-weight="800" fill="#b00000">DOCKER HOST</text>
+<text x="420" y="130" text-anchor="start" font-size="12" font-weight="400" fill="#888">docker-compose.yml</text>
+<text x="1430" y="130" text-anchor="end" font-size="12" font-weight="400" fill="#666">Infrastructure commune : Groupe</text>
+<path d="M550,418 L600,418" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+<path d="M600,186 L600,882" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+<path d="M600,186 L758,186" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="178" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/payments/**</text>
+<path d="M600,302 L758,302" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="294" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/orders/**</text>
+<path d="M600,418 L758,418" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="410" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/restaurants/**</text>
+<path d="M600,534 L758,534" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="526" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/deliveries/**</text>
+<path d="M600,650 L758,650" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="642" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/reviews/**</text>
+<path d="M600,766 L758,766" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="758" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/notifications/**</text>
+<path d="M600,882 L758,882" fill="none" stroke="#3a3a3a" stroke-width="1.8" marker-end="url(#a3a3a3a)"/>
+<text x="608" y="874" text-anchor="start" font-size="11" font-weight="400" fill="#3a3a3a">/api/tracking/**</text>
+<rect x="760" y="151.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="182.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS4 · payment-service</text>
+<text x="925.0" y="201.0" text-anchor="middle" font-size="11.5" fill="#666">:8084 · Malek Knani</text>
+<path d="M1150,163.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="163.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB4</text>
+<text x="1193.0" y="205" text-anchor="middle" font-size="10.5" fill="#eee">MySQL</text>
+<path d="M1092,186 L1146,186" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="267.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="298.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS2 · order-service</text>
+<text x="925.0" y="317.0" text-anchor="middle" font-size="11.5" fill="#666">:8082 · Mohamed Malek Tebbini</text>
+<path d="M1150,279.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="279.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="306" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB2</text>
+<text x="1193.0" y="321" text-anchor="middle" font-size="10.5" fill="#eee">H2</text>
+<path d="M1092,302 L1146,302" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="383.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="414.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS1 · restaurant-service</text>
+<text x="925.0" y="433.0" text-anchor="middle" font-size="11.5" fill="#666">:8081 · Hanin Saidi</text>
+<path d="M1150,395.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="395.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="422" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB1</text>
+<text x="1193.0" y="437" text-anchor="middle" font-size="10.5" fill="#eee">H2</text>
+<path d="M1092,418 L1146,418" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="499.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="530.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS3 · delivery-service</text>
+<text x="925.0" y="549.0" text-anchor="middle" font-size="11.5" fill="#666">:8083 · Rania Kachroud</text>
+<path d="M1150,511.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="511.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="538" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB3</text>
+<text x="1193.0" y="553" text-anchor="middle" font-size="10.5" fill="#eee">H2</text>
+<path d="M1092,534 L1146,534" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="615.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="646.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS6 · review-service</text>
+<text x="925.0" y="665.0" text-anchor="middle" font-size="11.5" fill="#666">:8086 · Ezdin Jlidi</text>
+<path d="M1150,627.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="627.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="654" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB6</text>
+<text x="1193.0" y="669" text-anchor="middle" font-size="10.5" fill="#eee">H2</text>
+<path d="M1092,650 L1146,650" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="731.0" width="330" height="70" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="925.0" y="762.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS7 · notification-service</text>
+<text x="925.0" y="781.0" text-anchor="middle" font-size="11.5" fill="#666">:8087 · Yassmine Gragba</text>
+<path d="M1150,743.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#4a4a4a"/>
+<ellipse cx="1193.0" cy="743.0" rx="43.0" ry="7" fill="#4a4a4a" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="770" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB7</text>
+<text x="1193.0" y="785" text-anchor="middle" font-size="10.5" fill="#eee">H2</text>
+<path d="M1092,766 L1146,766" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<rect x="760" y="847.0" width="330" height="70" rx="12" fill="#fdeaea" stroke="#b00000" stroke-width="1.8"/>
+<text x="925.0" y="878.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">MS5 · tracking-service</text>
+<text x="925.0" y="897.0" text-anchor="middle" font-size="11.5" fill="#666">:8085 · Groupe — technologie avancée</text>
+<path d="M1150,859.0 a43.0,7 0 0,1 86,0 v46 a43.0,7 0 0,1 -86,0 z" fill="#b00000"/>
+<ellipse cx="1193.0" cy="859.0" rx="43.0" ry="7" fill="#b00000" stroke="white" stroke-opacity=".35"/>
+<text x="1193.0" y="886" text-anchor="middle" font-size="13" font-weight="700" fill="white">DB5</text>
+<text x="1193.0" y="901" text-anchor="middle" font-size="10.5" fill="#eee">MongoDB</text>
+<path d="M1092,882 L1146,882" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)" marker-start="url(#s9a9a9a)"/>
+<path d="M800,223.0 L800,263.0" fill="none" stroke="#1f6feb" stroke-width="2" marker-end="url(#a1f6feb)"/>
+<text x="810" y="248.0" text-anchor="start" font-size="11" font-weight="600" fill="#1f6feb">Feign : montant de la commande</text>
+<path d="M800,339.0 L800,379.0" fill="none" stroke="#1f6feb" stroke-width="2" marker-end="url(#a1f6feb)"/>
+<text x="810" y="364.0" text-anchor="start" font-size="11" font-weight="600" fill="#1f6feb">Feign : plats, prix, disponibilité</text>
+<path d="M800,497.0 L800,457.0" fill="none" stroke="#1f6feb" stroke-width="2" marker-end="url(#a1f6feb)"/>
+<text x="810" y="480.0" text-anchor="start" font-size="11" font-weight="600" fill="#1f6feb">Feign : adresse de retrait</text>
+<path d="M800,613.0 L800,573.0" fill="none" stroke="#1f6feb" stroke-width="2" marker-end="url(#a1f6feb)"/>
+<text x="810" y="596.0" text-anchor="start" font-size="11" font-weight="600" fill="#1f6feb">Feign : commande livrée ?</text>
+<rect x="1300" y="156" width="56" height="776" rx="14" fill="#fff4e5" stroke="#e08a00" stroke-width="1.8"/>
+<text transform="translate(1333.0,544.0) rotate(-90)" text-anchor="middle" font-size="14" font-weight="800" fill="#e08a00">RabbitMQ · exchange foodgo.events</text>
+<path d="M1060,222.0 L1060,235.0 L1298,235.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<path d="M1060,338.0 L1060,351.0 L1298,351.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)" marker-start="url(#se08a00)"/>
+<path d="M1298,467.0 L1060,467.0 L1060,456.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<path d="M1060,570.0 L1060,583.0 L1298,583.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)" marker-start="url(#se08a00)"/>
+<path d="M1060,686.0 L1060,699.0 L1298,699.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<path d="M1298,815.0 L1060,815.0 L1060,804.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<path d="M1298,931.0 L1060,931.0 L1060,920.0" fill="none" stroke="#e08a00" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<text x="1286" y="231.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">payment.completed / failed</text>
+<text x="1286" y="347.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">order.created · order.status.changed</text>
+<text x="1286" y="463.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">review.created → note moyenne</text>
+<text x="1286" y="579.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">delivery.status.changed</text>
+<text x="1286" y="695.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">review.created</text>
+<text x="1286" y="811.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">événements → notifications</text>
+<text x="1286" y="927.0" text-anchor="end" font-size="10" font-weight="400" fill="#e08a00">consomme tous les événements</text>
+<rect x="320" y="378" width="230" height="80" rx="12" fill="#3a3a3a" stroke="#3a3a3a" stroke-width="1.4"/>
+<text x="435.0" y="414.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">API Gateway</text>
+<text x="435.0" y="433.0" text-anchor="middle" font-size="11.5" fill="#ddd">Spring Cloud Gateway · :8080</text>
+<text x="435.0" y="448.0" text-anchor="middle" font-size="11.5" fill="#ddd">routage lb:// · validation JWT</text>
+<rect x="320" y="142" width="230" height="76" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="435.0" y="176.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">Config Server</text>
+<text x="435.0" y="195.0" text-anchor="middle" font-size="11.5" fill="#666">Spring Cloud Config · :8888</text>
+<text x="435.0" y="210.0" text-anchor="middle" font-size="11.5" fill="#666">Backend/config-repo</text>
+<rect x="320" y="268" width="230" height="60" rx="12" fill="white" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="435.0" y="294.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">Eureka Server</text>
+<text x="435.0" y="313.0" text-anchor="middle" font-size="11.5" fill="#666">registre des services · :8761</text>
+<rect x="320" y="544" width="230" height="76" rx="12" fill="white" stroke="#b00000" stroke-width="2"/>
+<text x="435.0" y="578.0" text-anchor="middle" font-size="15" font-weight="700" fill="#b00000">Keycloak</text>
+<text x="435.0" y="597.0" text-anchor="middle" font-size="11.5" fill="#666">realm foodgo · :8180</text>
+<text x="435.0" y="612.0" text-anchor="middle" font-size="11.5" fill="#666">CLIENT · OWNER · COURIER · ADMIN</text>
+<path d="M435.0,460 L435.0,541" fill="none" stroke="#b00000" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ab00000)" marker-start="url(#sb00000)"/>
+<text x="443.0" y="505.0" text-anchor="start" font-size="11" font-weight="400" fill="#b00000">validation JWT</text>
+<text x="435.0" y="902" text-anchor="middle" font-size="11" font-weight="400" fill="#777">Tous les MS s'enregistrent dans Eureka</text>
+<text x="435.0" y="918" text-anchor="middle" font-size="11" font-weight="400" fill="#777">et chargent leur config depuis Config Server</text>
+<rect x="30" y="156" width="190" height="66" rx="12" fill="#f6f6f6" stroke="#9a9a9a" stroke-width="1.4"/>
+<text x="125.0" y="185.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3a3a">Utilisateurs</text>
+<text x="125.0" y="204.0" text-anchor="middle" font-size="11.5" fill="#666">Client · Restaurateur</text>
+<text x="125.0" y="219.0" text-anchor="middle" font-size="11.5" fill="#666">Livreur · Admin</text>
+<rect x="30" y="378" width="190" height="80" rx="12" fill="#3a3a3a" stroke="#3a3a3a" stroke-width="1.4"/>
+<text x="125.0" y="414.0" text-anchor="middle" font-size="17" font-weight="700" fill="white">Front-end</text>
+<text x="125.0" y="433.0" text-anchor="middle" font-size="11.5" fill="#ddd">Angular 18 · :4200</text>
+<text x="125.0" y="448.0" text-anchor="middle" font-size="11.5" fill="#ddd">keycloak-angular · Leaflet</text>
+<text x="125.0" y="480" text-anchor="middle" font-size="11" font-weight="400" fill="#777">Réalisé par le groupe</text>
+<path d="M125.0,224 L125.0,375" fill="none" stroke="#9a9a9a" stroke-width="1.6" marker-end="url(#a9a9a9a)"/>
+<path d="M222,408 L317,408" fill="none" stroke="#3a3a3a" stroke-width="2" marker-end="url(#a3a3a3a)"/>
+<path d="M317,428 L222,428" fill="none" stroke="#3a3a3a" stroke-width="2" marker-end="url(#a3a3a3a)"/>
+<text x="270.0" y="396" text-anchor="middle" font-size="11" font-weight="600" fill="#3a3a3a">REST + JWT</text>
+<path d="M125.0,490 L125.0,582 L317,582" fill="none" stroke="#b00000" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ab00000)"/>
+<text x="133.0" y="574" text-anchor="start" font-size="11" font-weight="400" fill="#b00000">login OIDC + PKCE</text>
+<path d="M120,1020 L160,1020" fill="none" stroke="#3a3a3a" stroke-width="2.2" marker-end="url(#a3a3a3a)"/>
+<text x="170" y="1024" text-anchor="start" font-size="12.5" font-weight="400" fill="#444">Requête REST via l'API Gateway</text>
+<path d="M450,1020 L490,1020" fill="none" stroke="#1f6feb" stroke-width="2.2" marker-end="url(#a1f6feb)"/>
+<text x="500" y="1024" text-anchor="start" font-size="12.5" font-weight="400" fill="#444">Synchrone · OpenFeign (lb:// via Eureka)</text>
+<path d="M780,1020 L820,1020" fill="none" stroke="#e08a00" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ae08a00)"/>
+<text x="830" y="1024" text-anchor="start" font-size="12.5" font-weight="400" fill="#444">Asynchrone · RabbitMQ (topic)</text>
+<path d="M1110,1020 L1150,1020" fill="none" stroke="#b00000" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ab00000)"/>
+<text x="1160" y="1024" text-anchor="start" font-size="12.5" font-weight="400" fill="#444">Sécurité · Keycloak / JWT</text>
+<text x="740.0" y="1060" text-anchor="middle" font-size="12" font-weight="400" fill="#888">Équipe de 6 : un microservice et une base par étudiant (MS1–MS4, MS6, MS7) · MS5 et infrastructure communs au groupe</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxNTc3MDJmYi1iNmY4LTRlZTktYTVmMC0xZWYxOTg5ZmMwMDUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGUPFt2yiPwUuFGbo069v6cAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplYTc1NWFlMy02MDFmLTQzMWUtODQxNS05M2VkOWVjYWYxZjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoSmncmbCL96nWFs6lAXwx9QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggbUFZ5m3wKEcxflCzakZOrhEaKWCxeX37d+GYjk3yVrykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBasdQ9Ozi+EGZ7kumX2SLUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFgneGBYWDmUE3q8Mmmz3bJHcIG/1xQCpZQuSdsJvVTOZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUjKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE1NzcwMmZiLWI2ZjgtNGVlOS1hNWYwLTFlZjE5ODlmYzAwNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmMwMmJmZjY1LTJjMTAtNDMyZC1hODI4LWU5YzdjMDBhOTUwY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBtQVnmbfAoRzF+ULNqRk6uERopYLF5fft34ZiOTfJWvKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggniwkcXtkZo3H+yEfg8EuOZfX48NxAaXcnG3eugkPstCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoODDDS0eROVpRAgt+Z/l971QSxbnI8awLgrij2BBKPt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKNrhxEnr2XZABbTTkLHaisObeX5NOy8PbXARCIeJh8kEMTUWI8uFD1Y4kiZTPx4n0UspD/mxfKNVVnXKDd53eM=</c2pa:manifest></metadata></svg>

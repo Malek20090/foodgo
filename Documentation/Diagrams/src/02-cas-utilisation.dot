@@ -1,0 +1,54 @@
+digraph UseCases {
+  graph [rankdir=LR, fontname="Inter", bgcolor="white", pad=0.4, nodesep=0.18, ranksep=1.4,
+         label=<<B>FoodGo – Diagramme de cas d'utilisation</B>>, labelloc=t, fontsize=20];
+  node  [fontname="Inter", fontsize=11];
+  edge  [fontname="Inter", color="#8a8a8a", arrowhead=none, penwidth=1.1];
+
+  client  [shape=none, label=<<TABLE BORDER="0"><TR><TD><FONT POINT-SIZE="30">&#9787;</FONT></TD></TR><TR><TD><B>Client</B></TD></TR></TABLE>>];
+  owner   [shape=none, label=<<TABLE BORDER="0"><TR><TD><FONT POINT-SIZE="30">&#9787;</FONT></TD></TR><TR><TD><B>Restaurateur</B></TD></TR></TABLE>>];
+  courier [shape=none, label=<<TABLE BORDER="0"><TR><TD><FONT POINT-SIZE="30">&#9787;</FONT></TD></TR><TR><TD><B>Livreur</B></TD></TR></TABLE>>];
+  admin   [shape=none, label=<<TABLE BORDER="0"><TR><TD><FONT POINT-SIZE="30">&#9787;</FONT></TD></TR><TR><TD><B>Administrateur</B></TD></TR></TABLE>>];
+
+  subgraph cluster_sys {
+    label=<<B>Système FoodGo</B>>; style="rounded"; color="#b00000"; fontcolor="#b00000"; penwidth=1.5; fontsize=14;
+    node [shape=ellipse, style=filled, fillcolor="#fafafa", color="#9a9a9a", width=2.9];
+
+    auth  [label="S'authentifier (Keycloak)", fillcolor="#fdeaea", color="#b00000"];
+
+    c1 [label="Consulter restaurants et menus"];
+    c2 [label="Passer une commande"];
+    c3 [label="Payer la commande"];
+    c4 [label="Suivre la livraison (carte)"];
+    c5 [label="Consulter l'historique / annuler"];
+    c6 [label="Noter restaurant et livreur"];
+    c7 [label="Consulter ses notifications"];
+
+    o1 [label="Gérer son restaurant"];
+    o2 [label="Gérer catégories et plats"];
+    o3 [label="Traiter les commandes reçues"];
+
+    l1 [label="Changer sa disponibilité"];
+    l2 [label="Consulter ses livraisons"];
+    l3 [label="Mettre à jour statut et position"];
+
+    a1 [label="Valider / suspendre un restaurant"];
+    a2 [label="Gérer les livreurs"];
+    a3 [label="Consulter les statistiques"];
+    a4 [label="Rembourser un paiement"];
+    a5 [label="Modérer les avis"];
+    a6 [label="Envoyer une annonce"];
+  }
+
+  client -> {c1 c2 c3 c4 c5 c6 c7};
+  owner -> c7; courier -> c7;
+  owner  -> {o1 o2 o3};
+  courier -> {l1 l2 l3};
+  admin  -> {a1 a2 a3 a4 a5 a6};
+
+  c2 -> c1 [style=dashed, arrowhead=vee, label=<<FONT POINT-SIZE="9">«include»</FONT>>, constraint=false];
+  c3 -> c2 [style=dashed, arrowhead=vee, label=<<FONT POINT-SIZE="9">«extend»</FONT>>, constraint=false];
+  c2 -> auth [style=dashed, arrowhead=vee, color="#b00000", label=<<FONT POINT-SIZE="9" COLOR="#b00000">«include»</FONT>>];
+  o3 -> auth [style=dashed, arrowhead=vee, color="#b00000"];
+  l3 -> auth [style=dashed, arrowhead=vee, color="#b00000"];
+  a1 -> auth [style=dashed, arrowhead=vee, color="#b00000"];
+}

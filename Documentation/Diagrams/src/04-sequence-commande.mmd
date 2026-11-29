@@ -1,0 +1,50 @@
+---
+title: FoodGo – Séquence « Passer et payer une commande »
+---
+sequenceDiagram
+  autonumber
+  actor C as Client (Angular)
+  participant KC as Keycloak
+  participant GW as API Gateway
+  participant OS as order-service<br/>(MS2)
+  participant RS as restaurant-service<br/>(MS1)
+  participant PS as payment-service<br/>(MS4)
+  participant MQ as RabbitMQ
+  participant DS as delivery-service<br/>(MS3)
+  participant TS as tracking-service<br/>(MS5)
+
+  C->>KC: Login (OIDC + PKCE)
+  KC-->>C: Access token JWT (rôle CLIENT)
+
+  C->>GW: POST /api/orders + Bearer JWT
+  GW->>GW: Valider le JWT
+  GW->>OS: route lb://order-service
+  OS->>RS: Feign GET /api/dishes/batch?ids=...
+  RS-->>OS: prix + disponibilité
+  OS->>OS: Calcul du total, statut CREATED
+  OS-)MQ: order.created
+  OS-->>C: 201 Created {orderId, total}
+  MQ-)TS: order.created → chronologie
+
+  C->>GW: POST /api/payments {orderId, method}
+  GW->>PS: route lb://payment-service
+  PS->>OS: Feign GET /api/orders/{id}/summary
+  OS-->>PS: montant, customerId
+  PS->>PS: Paiement simulé → COMPLETED
+  PS-)MQ: payment.completed
+  PS-->>C: 201 Created {paymentId, status}
+
+  par Consommation asynchrone
+    MQ-)OS: payment.completed → statut PAID
+  and
+    MQ-)DS: payment.completed → crée Delivery, affecte un livreur
+  and
+    MQ-)TS: payment.completed → chronologie
+  end
+
+  DS-)MQ: delivery.status.changed (ASSIGNED)
+  MQ-)TS: enregistre l'événement
+
+  C->>GW: GET /api/tracking/order/{id}
+  GW->>TS: route lb://tracking-service
+  TS-->>C: chronologie + dernière position

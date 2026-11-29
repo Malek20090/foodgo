@@ -1,0 +1,9 @@
+# MS6 – review-service (Ezdin Jlidi)
+server:
+  port: 8086
+spring:
+  datasource:
+    url: jdbc:h2:mem:reviewdb
+  h2:
+    console:
+      enabled: true

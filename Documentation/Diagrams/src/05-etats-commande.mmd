@@ -1,0 +1,16 @@
+---
+title: FoodGo – Cycle de vie d'une commande
+---
+stateDiagram-v2
+  direction LR
+  [*] --> CREATED: POST /api/orders
+  CREATED --> PAID: payment.completed
+  CREATED --> CANCELLED: annulation client
+  PAID --> ACCEPTED: restaurateur accepte
+  PAID --> CANCELLED: annulation → remboursement
+  ACCEPTED --> PREPARING
+  PREPARING --> READY
+  READY --> PICKED_UP: delivery.status.changed
+  PICKED_UP --> DELIVERED: delivery.status.changed
+  DELIVERED --> [*]
+  CANCELLED --> [*]

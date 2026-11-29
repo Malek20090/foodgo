@@ -1,0 +1,7 @@
+# MS5 – tracking-service (Groupe)
+server:
+  port: 8085
+spring:
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_HOST:localhost}:27017/foodgo_tracking
