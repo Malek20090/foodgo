@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>FoodGo – Espace restaurateur</title><link rel="stylesheet" href="style.css">
+<style>
+body{display:flex}
+.main{flex:1;display:flex;flex-direction:column}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px 0}
+.kpi{padding:18px 20px}.kpi b{font-size:28px;display:block;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.col{background:#F6EFE7;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-height:470px}
+.col h2{font-size:16px;display:flex;justify-content:space-between}
+.o{padding:14px;display:flex;flex-direction:column;gap:8px}
+.o .row{display:flex;justify-content:space-between;font-size:13px}
+.o .btns{display:flex;gap:8px}.o .btn{height:36px;font-size:13px;padding:0 14px;border-radius:10px}
+</style></head><body>
+<div class="side"><div class="logo">Food<b style="color:var(--orange)">Go</b></div><a class="on">📋  Commandes</a><a>🍕  Mon menu</a><a>🏪  Mon restaurant</a><a>⭐  Avis (213)</a><a>🔔  Notifications</a><a>📊  Statistiques</a></div>
+<div class="main">
+<div class="top"><div><b style="font-size:18px">Pizza Napoli</b> <span class="muted" style="font-size:14px">· Espace restaurateur</span></div><div class="sp"></div><span class="chip" style="background:var(--green-t);border-color:var(--green-t);color:var(--green);font-weight:700">● Ouvert</span><div class="bell">🔔<i>1</i></div><div class="avatar">HS</div></div>
+<div class="page" style="padding-top:22px">
+<h1>Commandes du jour</h1>
+<div class="kpis">
+<div class="card kpi"><span class="muted" style="font-size:13px">Commandes</span><b>38</b></div>
+<div class="card kpi"><span class="muted" style="font-size:13px">Chiffre d'affaires</span><b>1 284 DT</b></div>
+<div class="card kpi"><span class="muted" style="font-size:13px">Temps moyen de préparation</span><b>14 min</b></div>
+<div class="card kpi"><span class="muted" style="font-size:13px">Note moyenne</span><b style="color:var(--orange-d)">★ 4.7</b></div>
+</div>
+<div class="cols">
+<div class="col"><h2>Nouvelles <span class="tag">2</span></h2>
+<div class="card o"><div class="row"><b>#1047 · Yassmine G.</b><span class="muted">il y a 1 min</span></div><div style="font-size:13px">2× Margherita · 1× Tiramisu</div><div class="row"><span class="tag g">Payée · 34,000 DT</span></div><div class="btns"><span class="btn green">Accepter</span><span class="btn ghost">Refuser</span></div></div>
+<div class="card o"><div class="row"><b>#1046 · Rania K.</b><span class="muted">il y a 3 min</span></div><div style="font-size:13px">1× 4 fromages · 1× Coca</div><div class="row"><span class="tag g">Payée · 21,500 DT</span></div><div class="btns"><span class="btn green">Accepter</span><span class="btn ghost">Refuser</span></div></div>
+</div>
+<div class="col"><h2>En préparation <span class="tag">2</span></h2>
+<div class="card o"><div class="row"><b>#1044 · Ezdin J.</b><span class="muted">8 min</span></div><div style="font-size:13px">3× Neptune</div><div class="btns"><span class="btn">Marquer prête</span></div></div>
+<div class="card o"><div class="row"><b>#1043 · Malek K.</b><span class="muted">11 min</span></div><div style="font-size:13px">1× Margherita · 2× Eau</div><div class="btns"><span class="btn">Marquer prête</span></div></div>
+</div>
+<div class="col"><h2>Prêtes / en livraison <span class="tag">2</span></h2>
+<div class="card o"><div class="row"><b>#1042 · Malek T.</b><span class="tag">En route</span></div><div style="font-size:13px">Livreur : Sami B. 🛵</div></div>
+<div class="card o"><div class="row"><b>#1041 · Hanin S.</b><span class="tag k">En attente du livreur</span></div><div style="font-size:13px">Livreur affecté automatiquement</div></div>
+</div>
+</div></div></div>
+<div class="label">Maquette 4 · Restaurateur · order-service (PATCH /api/orders/{id}/status)</div>
+</body></html>

@@ -18,3 +18,6 @@ Application cliente Angular 18 qui consomme **uniquement** l'API Gateway (`http:
 | `admin` | ADMIN | validation restaurants, livreurs, statistiques, modération des avis |
 
 Le projet Angular sera généré dans `foodgo-web/` (`ng new foodgo-web`) après validation de la conception.
+
+## Maquettes
+Cinq maquettes statiques dans `maquettes/` (ouvrir les fichiers `.html` dans un navigateur ; captures dans `maquettes/png/`).

@@ -13,6 +13,19 @@
 
 **Pourquoi des microservices ?** Chaque domaine (catalogue, commandes, livraisons, paiements, avis, notifications, suivi) évolue et monte en charge indépendamment. Le suivi en temps réel produit un gros volume d'événements peu structurés : il justifie une base NoSQL (MongoDB) séparée.
 
+### Étude de l'existant
+
+| Solution | Points forts | Limites |
+|---|---|---|
+| Commande informelle (téléphone, Facebook, WhatsApp) | Simple, sans commission | Menus pas à jour, pas de paiement en ligne, aucun suivi |
+| **Glovo** (leader en Tunisie) | Référence du marché ; selon son DG, la Tunisie a été son marché à la plus forte croissance en 2024, avec des frais client autour de 7–8 % du repas | Plateforme généraliste (courses, boutiques…), commissions pour les restaurants |
+| **Kool Delivery** (Yassir) | Acteur maghrébin, restaurants locaux | Note de 2,6/5 sur l'App Store, téléchargements en baisse |
+| **Jumia Food** | Lancé en 2019 | Arrêt de la livraison de repas fin 2023 dans 7 pays dont la Tunisie, activité jamais rentable |
+
+**Positionnement de FoodGo** : reprendre le modèle éprouvé (catalogue, paiement en ligne, suivi du livreur) et mettre l'accent sur la transparence — affectation automatique du livreur, notifications à chaque étape, avis sur le restaurant *et* le livreur — avec une architecture microservices qui monte en charge. FoodGo reste un projet pédagogique.
+
+Sources : L'Économiste Maghrébin (entretien avec le DG de Glovo Tunisie, 2025) · App Store (Kool Delivery) · Webdo et Tuniscope, décembre 2023 (Jumia Food).
+
 ---
 
 ## 2. Acteurs
@@ -58,10 +71,15 @@ Les comptes, mots de passe et rôles sont gérés **uniquement par Keycloak** (r
 - Consulter les statistiques (commandes par jour, temps moyen de livraison)
 
 **Besoins non fonctionnels**
-- Point d'entrée unique (API Gateway), authentification par token (Keycloak)
-- Une base de données par microservice, configuration centralisée
-- Documentation Swagger de chaque microservice
-- Lancement de l'ensemble avec une seule commande `docker compose up`
+- **Sécurité** : Keycloak, tokens JWT, accès par rôle sur la Gateway et chaque microservice
+- **Scalabilité** : plusieurs instances d'un service aux heures de pointe, réparties via Eureka (`lb://`)
+- **Résilience** : un service en panne n'arrête pas les autres ; queues RabbitMQ durables ; circuit breaker (Resilience4j) sur les appels OpenFeign
+- **Performance** : une base par service, traitements longs en asynchrone
+- **Maintenabilité** : une responsabilité par service, API documentées (Swagger), configuration centralisée (Config Server)
+- **Portabilité** : tout est conteneurisé, `docker compose up` lance la plateforme complète
+
+### Solution proposée
+FoodGo couvre tout le parcours : **choisir** (menus à jour) → **commander et payer** → **livreur affecté automatiquement** → **suivre en temps réel** → **noter** le restaurant et le livreur. Trois axes : transparence (suivi + notifications), automatisation (affectation du livreur), évolutivité (microservices).
 
 ---
 
@@ -122,6 +140,13 @@ Les comptes, mots de passe et rôles sont gérés **uniquement par Keycloak** (r
 **MS5 – tracking-service (MongoDB)**
 - Document `tracking_events` : `{ orderId, type, status, actor, timestamp, payload }`
 - Document `courier_positions` : `{ courierId, orderId, location: { lat, lng }, timestamp }` (index géospatial `2dsphere`)
+
+### Architecture physique (déploiement)
+Un conteneur Docker par composant, sur un même hôte, dans le réseau interne `foodgo-net` (docker-compose) :
+- **Exposés** : frontend `:4200`, api-gateway `:8080`, keycloak `:8180`
+- **Infrastructure** : eureka `:8761`, config-server `:8888`, rabbitmq `:5672` / `:15672`
+- **Microservices** : restaurant `:8081`, order `:8082`, delivery `:8083`, payment `:8084`, tracking `:8085`, review `:8086`, notification `:8087`
+- **Bases** : mysql `:3306`, mongodb `:27017`, H2 embarquée dans 5 services
 
 ---
 
@@ -328,3 +353,14 @@ Le front Angular avance en parallèle à partir de S5 (une page par MS, en comme
 | Événements RabbitMQ perdus ou dupliqués | Statuts incohérents | Queues durables, traitement idempotent (par `orderId` + statut) |
 | Docker Compose trop lourd pour les PC | Démo lente | Limites mémoire, profils Compose, H2 en mémoire |
 | Membre en retard sur son MS | Note individuelle et démo | Suivi hebdo sur GitHub Projects, entraide en binômes |
+
+---
+
+## 13. Maquettes
+
+Cinq maquettes statiques HTML/CSS dans `Frontend/maquettes/` (captures dans `Frontend/maquettes/png/`) :
+1. Accueil client (liste des restaurants) · 2. Menu et panier · 3. Suivi de commande · 4. Espace restaurateur · 5. Tableau de bord administrateur.
+
+## 14. Perspectives
+
+Application mobile · paiement en ligne réel · recommandations par IA · notifications push en temps réel (WebSocket) · fidélité et codes promo · pipeline CI/CD et déploiement Kubernetes.

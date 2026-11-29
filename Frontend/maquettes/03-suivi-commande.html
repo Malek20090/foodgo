@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>FoodGo – Suivi de commande</title><link rel="stylesheet" href="style.css">
+<style>
+.wrap{display:flex;gap:28px;height:760px}
+.map{flex:1;position:relative;border-radius:20px;overflow:hidden;background:#EFE9DF;border:1px solid var(--line)}
+.road{position:absolute;background:#FFFFFF}
+.route{position:absolute;border:4px dashed var(--orange)}
+.pin{position:absolute;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.eta{position:absolute;left:24px;top:24px;padding:16px 20px;border-radius:16px;background:var(--ink);color:#fff}
+.eta b{font-size:30px;display:block}
+.panel{width:430px;display:flex;flex-direction:column;gap:16px}
+.step{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:18px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:700}
+.step p{font-size:13px;color:var(--muted);margin-top:2px}
+.courier{display:flex;gap:14px;align-items:center;padding:18px}
+</style></head><body>
+<div class="top"><div class="logo">Food<b>Go</b></div><div class="nav"><span>Restaurants</span><span>Mes commandes</span><span class="on">Suivi</span></div><div class="sp"></div><div class="bell">🔔<i>3</i></div><div class="avatar">MT</div></div>
+<div class="page"><div class="wrap">
+<div class="map">
+<div class="road" style="left:0;top:300px;width:100%;height:26px"></div>
+<div class="road" style="left:380px;top:0;width:26px;height:100%"></div>
+<div class="road" style="left:0;top:560px;width:100%;height:18px"></div>
+<div class="road" style="left:700px;top:0;width:18px;height:100%"></div>
+<div class="route" style="left:180px;top:150px;width:220px;height:160px;border-right:none;border-bottom:none;border-radius:16px 0 0 0"></div>
+<div class="route" style="left:396px;top:310px;width:315px;height:260px;border-left:none;border-top:none;border-radius:0 0 16px 0"></div>
+<div class="pin" style="left:155px;top:122px;background:#fff">🍕</div>
+<div class="pin" style="left:372px;top:286px;background:var(--orange)">🛵</div>
+<div class="pin" style="left:685px;top:545px;background:var(--ink)">🏠</div>
+<div class="eta"><span style="font-size:13px;color:#B9ADA2">Arrivée estimée</span><b>12 min</b></div>
+</div>
+<div class="panel">
+<div class="card" style="padding:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Commande #1042</h2><span class="tag">En route</span></div><p class="muted" style="font-size:13px;margin-top:4px">Pizza Napoli · 3 articles · 53,000 DT · payée</p></div>
+<div class="card" style="padding:22px 22px 4px">
+<div class="step"><div class="dot" style="background:var(--green)">✓</div><div><b>Commande payée</b><p>20:41 · payment.completed</p></div></div>
+<div class="step"><div class="dot" style="background:var(--green)">✓</div><div><b>Acceptée par le restaurant</b><p>20:43</p></div></div>
+<div class="step"><div class="dot" style="background:var(--green)">✓</div><div><b>Prête · récupérée par le livreur</b><p>21:02 · PICKED_UP</p></div></div>
+<div class="step"><div class="dot" style="background:var(--orange)">🛵</div><div><b>En route vers vous</b><p>Position mise à jour il y a 10 s</p></div></div>
+<div class="step"><div class="dot" style="background:#D9D0C6">5</div><div><b style="color:var(--muted)">Livrée</b><p>Vous pourrez noter la commande</p></div></div>
+</div>
+<div class="card courier"><div class="avatar" style="width:52px;height:52px;background:var(--orange)">SB</div><div style="flex:1"><b>Sami B.</b><p class="muted" style="font-size:13px">Scooter · ★ 4.9 · 312 livraisons</p></div><span class="btn ghost">📞 Appeler</span></div>
+</div>
+</div></div>
+<div class="label">Maquette 3 · Client · tracking-service (MongoDB) + notification-service</div>
+</body></html>

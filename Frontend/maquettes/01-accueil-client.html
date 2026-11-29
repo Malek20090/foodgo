@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>FoodGo – Accueil client</title><link rel="stylesheet" href="style.css">
+<style>
+.hero{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:28px 32px;border-radius:20px;background:var(--ink);color:#FFF8F0}
+.hero h1{font-size:34px}.hero p{color:#B9ADA2;margin-top:6px;font-size:16px}
+.cats{display:flex;gap:10px;margin:26px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.r .img{height:140px;border-radius:16px 16px 0 0}
+.r .b{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.r .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.star{color:var(--orange-d);font-weight:700}
+</style></head><body>
+<div class="top"><div class="logo">Food<b>Go</b></div><div class="nav"><span class="on">Restaurants</span><span>Mes commandes</span><span>Suivi</span></div><div class="sp"></div><div class="search">🔍  Rechercher un restaurant, un plat…</div><div class="bell">🔔<i>2</i></div><div class="avatar">MT</div></div>
+<div class="page">
+<div class="hero"><div><h1>Bonsoir Malek, on mange quoi ?</h1><p>Livraison à Ariana · Cité Ettadhamen · 25–40 min</p></div><span class="btn">📍 Changer d'adresse</span></div>
+<div class="cats"><span class="chip on">Tout</span><span class="chip">🍕 Pizza</span><span class="chip">🍔 Burger</span><span class="chip">🥙 Tunisien</span><span class="chip">🍣 Sushi</span><span class="chip">🥗 Healthy</span><span class="chip">🍰 Desserts</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><h2>Restaurants près de chez vous</h2><span class="muted" style="font-size:14px">12 ouverts maintenant</span></div>
+<div class="grid">
+<div class="card r"><div class="img"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Pizza Napoli</b><span class="star">★ 4.7</span></div><div class="row"><span>Pizza · Italien</span><span>25–35 min</span></div><div class="row"><span class="tag g">Livraison 2,5 DT</span><span>Ariana</span></div></div></div>
+<div class="card r"><div class="img b"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Le Makloub</b><span class="star">★ 4.5</span></div><div class="row"><span>Tunisien · Sandwich</span><span>20–30 min</span></div><div class="row"><span class="tag g">Livraison 2 DT</span><span>Ennasr</span></div></div></div>
+<div class="card r"><div class="img c"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Green Bowl</b><span class="star">★ 4.8</span></div><div class="row"><span>Healthy · Salades</span><span>30–40 min</span></div><div class="row"><span class="tag">-20 % ce soir</span><span>Menzah</span></div></div></div>
+<div class="card r"><div class="img d"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Burger Lab</b><span class="star">★ 4.4</span></div><div class="row"><span>Burger · Américain</span><span>25–35 min</span></div><div class="row"><span class="tag g">Livraison 3 DT</span><span>Ariana</span></div></div></div>
+<div class="card r"><div class="img e"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Sushi Time</b><span class="star">★ 4.6</span></div><div class="row"><span>Japonais</span><span>35–45 min</span></div><div class="row"><span class="tag g">Livraison 4 DT</span><span>Lac 2</span></div></div></div>
+<div class="card r"><div class="img f"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Chapati House</b><span class="star">★ 4.3</span></div><div class="row"><span>Tunisien</span><span>15–25 min</span></div><div class="row"><span class="tag g">Livraison 1,5 DT</span><span>Ettadhamen</span></div></div></div>
+<div class="card r"><div class="img"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Crêpe &amp; Co</b><span class="star">★ 4.2</span></div><div class="row"><span>Desserts · Crêpes</span><span>20–30 min</span></div><div class="row"><span class="tag k">Fermé · ouvre à 18h</span><span>Menzah</span></div></div></div>
+<div class="card r"><div class="img b"></div><div class="b"><div style="display:flex;justify-content:space-between"><b>Tacos King</b><span class="star">★ 4.5</span></div><div class="row"><span>Tacos · Fast-food</span><span>20–30 min</span></div><div class="row"><span class="tag g">Livraison 2 DT</span><span>Ariana</span></div></div></div>
+</div></div>
+<div class="label">Maquette 1 · Client · restaurant-service (GET /api/restaurants)</div>
+</body></html>

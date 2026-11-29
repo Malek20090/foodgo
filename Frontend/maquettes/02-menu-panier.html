@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>FoodGo – Menu et panier</title><link rel="stylesheet" href="style.css">
+<style>
+.wrap{display:flex;gap:28px}
+.left{flex:1;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;gap:20px;align-items:center;padding:20px;border-radius:20px}
+.head .img{width:120px;height:120px}
+.tabs{display:flex;gap:10px}
+.dish{display:flex;gap:16px;align-items:center;padding:14px}
+.dish .img{width:84px;height:84px}
+.dish .t{flex:1}.dish .t p{font-size:13px;color:var(--muted);margin-top:4px}
+.plus{width:36px;height:36px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.cart{width:400px;padding:24px;display:flex;flex-direction:column;gap:14px;align-self:flex-start}
+.line{display:flex;justify-content:space-between;font-size:15px}
+.qty{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+hr{border:0;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="top"><div class="logo">Food<b>Go</b></div><div class="nav"><span class="on">Restaurants</span><span>Mes commandes</span><span>Suivi</span></div><div class="sp"></div><div class="search">🔍  Rechercher un plat…</div><div class="bell">🔔<i>2</i></div><div class="avatar">MT</div></div>
+<div class="page"><div class="wrap">
+<div class="left">
+<div class="card head"><div class="img"></div><div style="flex:1"><h1>Pizza Napoli</h1><p class="muted" style="margin-top:6px">Pizza · Italien · Ariana · <span style="color:var(--orange-d);font-weight:700">★ 4.7</span> (213 avis)</p><div style="display:flex;gap:8px;margin-top:10px"><span class="tag g">Ouvert</span><span class="tag">25–35 min</span><span class="tag k">Livraison 2,5 DT</span></div></div></div>
+<div class="tabs"><span class="chip on">Pizzas</span><span class="chip">Pâtes</span><span class="chip">Entrées</span><span class="chip">Boissons</span><span class="chip">Desserts</span></div>
+<div class="card dish"><div class="img"></div><div class="t"><b>Pizza Margherita</b><p>Tomate, mozzarella, basilic frais</p></div><b>14,000 DT</b><div class="plus">+</div></div>
+<div class="card dish"><div class="img d"></div><div class="t"><b>Pizza Neptune</b><p>Thon, olives, oignons, harissa douce</p></div><b>17,500 DT</b><div class="plus">+</div></div>
+<div class="card dish"><div class="img b"></div><div class="t"><b>Pizza 4 fromages</b><p>Mozzarella, gouda, emmental, bleu</p></div><b>19,000 DT</b><div class="plus">+</div></div>
+<div class="card dish" style="opacity:.55"><div class="img c"></div><div class="t"><b>Pizza Végétarienne</b><p>Indisponible pour le moment</p></div><span class="tag k">Indisponible</span></div>
+</div>
+<div class="card cart">
+<h2>Mon panier</h2><p class="muted" style="font-size:13px">Pizza Napoli</p><hr>
+<div class="line"><span><span class="qty">− 2 +</span>  Pizza Margherita</span><b>28,000</b></div>
+<div class="line"><span><span class="qty">− 1 +</span>  Pizza Neptune</span><b>17,500</b></div>
+<div class="line"><span><span class="qty">− 2 +</span>  Coca-Cola 33 cl</span><b>5,000</b></div>
+<hr>
+<div class="line muted"><span>Sous-total</span><span>50,500 DT</span></div>
+<div class="line muted"><span>Livraison</span><span>2,500 DT</span></div>
+<div class="line" style="font-size:18px"><b>Total</b><b>53,000 DT</b></div>
+<div style="padding:12px;border-radius:12px;background:var(--bg);font-size:13px">📍 Rue 7, Cité Ettadhamen, Ariana</div>
+<div style="display:flex;gap:8px"><span class="chip on">💳 Carte</span><span class="chip">💵 À la livraison</span></div>
+<span class="btn" style="height:52px;font-size:16px">Commander et payer · 53,000 DT</span>
+<p class="muted" style="font-size:12px;text-align:center">Prix vérifiés en temps réel auprès du restaurant</p>
+</div>
+</div></div>
+<div class="label">Maquette 2 · Client · order-service (POST /api/orders) + payment-service</div>
+</body></html>

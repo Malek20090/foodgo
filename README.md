@@ -43,7 +43,8 @@ foodgo/
 │   ├── notification-service/ MS7 (:8087, H2)
 │   └── tracking-service/     MS5 (:8085, MongoDB)
 ├── Frontend/
-│   └── foodgo-web/           Application Angular (:4200)
+│   ├── foodgo-web/           Application Angular (:4200)
+│   └── maquettes/            5 maquettes HTML/CSS (+ captures PNG)
 ├── Documentation/
 │   ├── Conception.md         Dossier de conception complet (contrats d'API inclus)
 │   ├── Presentation/         Présentation de la séance 4
@@ -57,7 +58,7 @@ foodgo/
 
 - [Dossier de conception](Documentation/Conception.md) – acteurs, besoins, découpage, **contrats d'API**, communication, planning, risques
 - [Diagrammes](Documentation/Diagrams/) – [architecture globale](Documentation/Diagrams/01-architecture-globale.png) · [cas d'utilisation](Documentation/Diagrams/02-cas-utilisation.png) · [classes](Documentation/Diagrams/03-diagramme-classes.png) · [séquence commande](Documentation/Diagrams/04-sequence-commande.png) · [états commande](Documentation/Diagrams/05-etats-commande.png)
-- [Présentation séance 4](Documentation/Presentation/) · [Préparation de l'oral et questions](Documentation/Preparation-Seance4.md)
+- [Présentation séance 4](Documentation/Presentation/) · [Maquettes HTML](Frontend/maquettes/) · [Préparation de l'oral et questions](Documentation/Preparation-Seance4.md)
 
 ## Communication entre microservices
 

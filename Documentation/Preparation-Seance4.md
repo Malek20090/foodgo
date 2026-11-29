@@ -4,12 +4,12 @@
 
 | Qui | Slides |
 |---|---|
-| Hanin Saidi | Problématique, acteurs, fonctionnalités |
-| Mohamed Malek Tebbini | Cas d'utilisation, architecture globale |
-| Rania Kachroud | Découpage en microservices, contrats d'API |
-| Malek Knani | Communication synchrone et asynchrone, scénario de commande |
-| Ezdin Jlidi | Technologies, organisation Git et GitHub Projects |
-| Yassmine Gragba | Répartition, planning, risques |
+| Hanin Saidi | 3–6 : introduction, problématique, étude de l'existant, solution proposée |
+| Mohamed Malek Tebbini | 7–11 : acteurs, besoins fonctionnels et non fonctionnels, cas d'utilisation, classes |
+| Rania Kachroud | 12–14 : technologies, architecture logique, architecture physique |
+| Ezdin Jlidi | 15–18 : découpage en microservices, contrats d'API |
+| Yassmine Gragba | 19–23 : communication, scénario, répartition, maquettes |
+| Malek Knani | 24–27 : Git, planning, risques, conclusion et perspectives |
 
 En plus, **chacun présente son microservice en 30 secondes** : ce qu'il gère, ses entités, 3-4 endpoints et avec qui il communique (voir le `README.md` de son dossier dans `Backend/`).
 
@@ -47,3 +47,6 @@ L'équipe a 6 membres : un microservice individuel chacun (le cours note chacun 
 
 **À quoi sert notification-service ?**
 Il écoute les événements RabbitMQ (commande payée, livreur en route, commande livrée…) et crée une notification pour la bonne personne. Les autres services n'ont pas à savoir qu'il existe : c'est l'intérêt de l'asynchrone. Les événements contiennent déjà les identifiants utiles (client, restaurant, livreur), donc il n'appelle aucun autre service.
+
+**Pourquoi un nouveau projet alors que Glovo existe ?**
+FoodGo est un projet pédagogique : l'objectif est de concevoir une architecture microservices complète. Le besoin est réel (Glovo est en forte croissance en Tunisie, alors que Jumia Food a fermé faute de rentabilité) ; nous reprenons les bonnes pratiques du marché et mettons l'accent sur la transparence : affectation automatique, notifications à chaque étape, avis sur le restaurant et le livreur.
