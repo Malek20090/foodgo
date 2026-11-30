@@ -2,14 +2,14 @@
 
 ## Répartition de l'oral (≈ 2 min chacun)
 
-| Qui | Slides |
+| Qui | Slides (plan de l'enseignant, 29 slides) |
 |---|---|
-| Hanin Saidi | 3–6 : introduction, problématique, étude de l'existant, solution proposée |
-| Mohamed Malek Tebbini | 7–11 : acteurs, besoins fonctionnels et non fonctionnels, cas d'utilisation, classes |
-| Rania Kachroud | 12–14 : technologies, architecture logique, architecture physique |
-| Ezdin Jlidi | 15–18 : découpage en microservices, contrats d'API |
-| Yassmine Gragba | 19–23 : communication, scénario, répartition, maquettes |
-| Malek Knani | 24–27 : Git, planning, risques, conclusion et perspectives |
+| Hanin Saidi | 3–7 : introduction, problématique, étude de l'existant, critique de l'existant, solution proposée |
+| Mohamed Malek Tebbini | 8–12 : besoins fonctionnels et non fonctionnels, répartition des microservices et des tâches |
+| Malek Knani | 13–15 et 28 : Git, planning, risques, conclusion et perspectives |
+| Rania Kachroud | 16–18 : diagramme de cas d'utilisation, diagramme de classes, technologies utilisées |
+| Ezdin Jlidi | 19–24 : architecture logique, contrats d'API, communication, scénario de commande |
+| Yassmine Gragba | 25–27 : architecture physique, maquettes |
 
 En plus, **chacun présente son microservice en 30 secondes** : ce qu'il gère, ses entités, 3-4 endpoints et avec qui il communique (voir le `README.md` de son dossier dans `Backend/`).
 
