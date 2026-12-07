@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
+import tn.esprit.foodgo.order_service.dto.OrderResponse;
+import tn.esprit.foodgo.order_service.mapper.OrderMapper;
 import tn.esprit.foodgo.order_service.entity.Order;
 import tn.esprit.foodgo.order_service.entity.OrderItem;
 import tn.esprit.foodgo.order_service.entity.OrderStatus;
@@ -36,8 +38,9 @@ public class OrderService {
     );
 
     private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
 
-    public Order create(CreateOrderRequest request) {
+    public OrderResponse create(CreateOrderRequest request) {
         Order order = Order.builder()
                 .clientId(request.clientId())
                 .restaurantId(request.restaurantId())
@@ -55,39 +58,43 @@ public class OrderService {
                 .map(OrderItem::getSubTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-        return orderRepository.save(order);
+        return orderMapper.toResponse(orderRepository.save(order));
     }
 
     @Transactional(readOnly = true)
-    public Order getById(Long id) {
-        return orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
+    public OrderResponse getById(Long id) {
+        return orderMapper.toResponse(findOrder(id));
     }
 
     @Transactional(readOnly = true)
-    public List<Order> getAll() {
-        return orderRepository.findAll();
+    public List<OrderResponse> getAll() {
+        return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Order> getByClient(String clientId) {
-        return orderRepository.findByClientId(clientId);
+    public List<OrderResponse> getByClient(String clientId) {
+        return orderRepository.findByClientId(clientId).stream().map(orderMapper::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Order> getByRestaurant(Long restaurantId) {
-        return orderRepository.findByRestaurantId(restaurantId);
+    public List<OrderResponse> getByRestaurant(Long restaurantId) {
+        return orderRepository.findByRestaurantId(restaurantId).stream().map(orderMapper::toResponse).toList();
     }
 
-    public Order updateStatus(Long id, OrderStatus newStatus) {
-        Order order = getById(id);
+    public OrderResponse updateStatus(Long id, OrderStatus newStatus) {
+        Order order = findOrder(id);
         if (!TRANSITIONS.get(order.getStatus()).contains(newStatus)) {
             throw new InvalidStatusTransitionException(order.getStatus(), newStatus);
         }
         order.setStatus(newStatus);
-        return order;
+        return orderMapper.toResponse(order);
     }
 
-    public Order cancel(Long id) {
+    public OrderResponse cancel(Long id) {
         return updateStatus(id, CANCELLED);
+    }
+
+    private Order findOrder(Long id) {
+        return orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
     }
 }
