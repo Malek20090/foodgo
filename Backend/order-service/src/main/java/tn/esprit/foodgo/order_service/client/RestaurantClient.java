@@ -11,7 +11,8 @@ import java.util.List;
  * "restaurant-service" est le nom enregistré dans Eureka : pas d'URL en dur.
  * Si le service ne répond pas, le circuit breaker appelle le fallback.
  */
-@FeignClient(name = "restaurant-service", fallbackFactory = RestaurantClientFallbackFactory.class)
+// primary = false : en profil "mock", c'est MockRestaurantClient (@Primary) qui est utilisé
+@FeignClient(name = "restaurant-service", fallbackFactory = RestaurantClientFallbackFactory.class, primary = false)
 public interface RestaurantClient {
 
     @GetMapping("/api/dishes/batch")
