@@ -3,7 +3,11 @@ package tn.esprit.foodgo.order_service.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.foodgo.order_service.client.DishDto;
+import tn.esprit.foodgo.order_service.client.RestaurantClient;
 import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
+import tn.esprit.foodgo.order_service.dto.OrderItemRequest;
+import tn.esprit.foodgo.order_service.exception.InvalidOrderException;
 import tn.esprit.foodgo.order_service.dto.OrderResponse;
 import tn.esprit.foodgo.order_service.mapper.OrderMapper;
 import tn.esprit.foodgo.order_service.entity.Order;
@@ -17,6 +21,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static tn.esprit.foodgo.order_service.entity.OrderStatus.*;
 
@@ -39,26 +45,49 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
+    private final RestaurantClient restaurantClient;
 
     public OrderResponse create(CreateOrderRequest request) {
+        // 1. Appel synchrone (OpenFeign) : nom, prix et disponibilité des plats
+        List<Long> dishIds = request.items().stream().map(OrderItemRequest::dishId).distinct().toList();
+        Map<Long, DishDto> dishes = restaurantClient.getDishesByIds(dishIds).stream()
+                .collect(Collectors.toMap(DishDto::id, Function.identity()));
+
+        // 2. Construction de la commande avec les prix officiels du restaurant
         Order order = Order.builder()
                 .clientId(request.clientId())
                 .restaurantId(request.restaurantId())
                 .deliveryAddress(request.deliveryAddress())
                 .build();
 
-        request.items().forEach(i -> order.addItem(OrderItem.builder()
-                .dishId(i.dishId())
-                .dishName(i.dishName())
-                .unitPrice(i.unitPrice())
-                .quantity(i.quantity())
-                .build()));
+        for (OrderItemRequest item : request.items()) {
+            DishDto dish = validateDish(dishes.get(item.dishId()), item.dishId(), request.restaurantId());
+            order.addItem(OrderItem.builder()
+                    .dishId(dish.id())
+                    .dishName(dish.name())
+                    .unitPrice(dish.price())
+                    .quantity(item.quantity())
+                    .build());
+        }
 
         order.setTotalAmount(order.getItems().stream()
                 .map(OrderItem::getSubTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
         return orderMapper.toResponse(orderRepository.save(order));
+    }
+
+    private DishDto validateDish(DishDto dish, Long dishId, Long restaurantId) {
+        if (dish == null) {
+            throw new InvalidOrderException("Plat inconnu : " + dishId);
+        }
+        if (!dish.restaurantId().equals(restaurantId)) {
+            throw new InvalidOrderException("Le plat " + dishId + " n'appartient pas au restaurant " + restaurantId);
+        }
+        if (!dish.available()) {
+            throw new InvalidOrderException("Plat indisponible : " + dish.name());
+        }
+        return dish;
     }
 
     @Transactional(readOnly = true)

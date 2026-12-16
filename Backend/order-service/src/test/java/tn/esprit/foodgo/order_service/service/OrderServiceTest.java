@@ -6,7 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.esprit.foodgo.order_service.client.DishDto;
+import tn.esprit.foodgo.order_service.client.RestaurantClient;
 import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
+import tn.esprit.foodgo.order_service.exception.InvalidOrderException;
 import tn.esprit.foodgo.order_service.dto.OrderItemRequest;
 import tn.esprit.foodgo.order_service.dto.OrderResponse;
 import tn.esprit.foodgo.order_service.entity.Order;
@@ -31,11 +34,14 @@ class OrderServiceTest {
     @Mock
     private OrderRepository orderRepository;
 
+    @Mock
+    private RestaurantClient restaurantClient;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
-        orderService = new OrderService(orderRepository, new OrderMapper());
+        orderService = new OrderService(orderRepository, new OrderMapper(), restaurantClient);
     }
 
     private Order orderWithStatus(OrderStatus status) {
@@ -46,8 +52,11 @@ class OrderServiceTest {
     }
 
     @Test
-    @DisplayName("create : calcule le total et met le statut CREATED")
+    @DisplayName("create : prix venant de restaurant-service, total calculé, statut CREATED")
     void create_computesTotal() {
+        when(restaurantClient.getDishesByIds(any())).thenReturn(List.of(
+                new DishDto(10L, 1L, "Pizza", new BigDecimal("15.50"), true),
+                new DishDto(11L, 1L, "Coca", new BigDecimal("3.00"), true)));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
             o.setId(1L);
@@ -55,8 +64,8 @@ class OrderServiceTest {
             return o;
         });
         CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana", List.of(
-                new OrderItemRequest(10L, "Pizza", new BigDecimal("15.50"), 2),
-                new OrderItemRequest(11L, "Coca", new BigDecimal("3.00"), 1)));
+                new OrderItemRequest(10L, 2),
+                new OrderItemRequest(11L, 1)));
 
         OrderResponse response = orderService.create(request);
 
@@ -100,5 +109,30 @@ class OrderServiceTest {
 
         assertThatThrownBy(() -> orderService.getById(99L))
                 .isInstanceOf(OrderNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("create : plat indisponible -> InvalidOrderException")
+    void create_unavailableDish() {
+        when(restaurantClient.getDishesByIds(any())).thenReturn(List.of(
+                new DishDto(12L, 1L, "Lablabi", new BigDecimal("6.00"), false)));
+        CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana",
+                List.of(new OrderItemRequest(12L, 1)));
+
+        assertThatThrownBy(() -> orderService.create(request))
+                .isInstanceOf(InvalidOrderException.class)
+                .hasMessageContaining("indisponible");
+    }
+
+    @Test
+    @DisplayName("create : plat d'un autre restaurant -> InvalidOrderException")
+    void create_dishFromOtherRestaurant() {
+        when(restaurantClient.getDishesByIds(any())).thenReturn(List.of(
+                new DishDto(20L, 2L, "Burger", new BigDecimal("18.00"), true)));
+        CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana",
+                List.of(new OrderItemRequest(20L, 1)));
+
+        assertThatThrownBy(() -> orderService.create(request))
+                .isInstanceOf(InvalidOrderException.class);
     }
 }
