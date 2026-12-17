@@ -1,0 +1,144 @@
+package tn.esprit.foodgo.order_service.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.foodgo.order_service.client.DishDto;
+import tn.esprit.foodgo.order_service.client.RestaurantClient;
+import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
+import tn.esprit.foodgo.order_service.dto.OrderItemRequest;
+import tn.esprit.foodgo.order_service.exception.InvalidOrderException;
+import tn.esprit.foodgo.order_service.dto.OrderResponse;
+import tn.esprit.foodgo.order_service.mapper.OrderMapper;
+import tn.esprit.foodgo.order_service.messaging.OrderEvent;
+import tn.esprit.foodgo.order_service.entity.Order;
+import tn.esprit.foodgo.order_service.entity.OrderItem;
+import tn.esprit.foodgo.order_service.entity.OrderStatus;
+import tn.esprit.foodgo.order_service.exception.InvalidStatusTransitionException;
+import tn.esprit.foodgo.order_service.exception.OrderNotFoundException;
+import tn.esprit.foodgo.order_service.repository.OrderRepository;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static tn.esprit.foodgo.order_service.entity.OrderStatus.*;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class OrderService {
+
+    // Transitions autorisées du cycle de vie
+    private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = Map.of(
+            CREATED,   Set.of(PAID, CANCELLED),
+            PAID,      Set.of(ACCEPTED, CANCELLED),
+            ACCEPTED,  Set.of(PREPARING, CANCELLED),
+            PREPARING, Set.of(READY),
+            READY,     Set.of(PICKED_UP),
+            PICKED_UP, Set.of(DELIVERED),
+            DELIVERED, Set.of(),
+            CANCELLED, Set.of()
+    );
+
+    private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
+    private final RestaurantClient restaurantClient;
+    private final ApplicationEventPublisher eventPublisher;
+
+    public OrderResponse create(CreateOrderRequest request, String clientId) {
+        // 1. Appel synchrone (OpenFeign) : nom, prix et disponibilité des plats
+        List<Long> dishIds = request.items().stream().map(OrderItemRequest::dishId).distinct().toList();
+        Map<Long, DishDto> dishes = restaurantClient.getDishesByIds(dishIds).stream()
+                .collect(Collectors.toMap(DishDto::id, Function.identity()));
+
+        // 2. Construction de la commande avec les prix officiels du restaurant
+        Order order = Order.builder()
+                .clientId(clientId)
+                .restaurantId(request.restaurantId())
+                .deliveryAddress(request.deliveryAddress())
+                .build();
+
+        for (OrderItemRequest item : request.items()) {
+            DishDto dish = validateDish(dishes.get(item.dishId()), item.dishId(), request.restaurantId());
+            order.addItem(OrderItem.builder()
+                    .dishId(dish.id())
+                    .dishName(dish.name())
+                    .unitPrice(dish.price())
+                    .quantity(item.quantity())
+                    .build());
+        }
+
+        order.setTotalAmount(order.getItems().stream()
+                .map(OrderItem::getSubTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+
+        Order saved = orderRepository.save(order);
+        eventPublisher.publishEvent(toEvent("order.created", saved));
+        return orderMapper.toResponse(saved);
+    }
+
+    private DishDto validateDish(DishDto dish, Long dishId, Long restaurantId) {
+        if (dish == null) {
+            throw new InvalidOrderException("Plat inconnu : " + dishId);
+        }
+        if (!dish.restaurantId().equals(restaurantId)) {
+            throw new InvalidOrderException("Le plat " + dishId + " n'appartient pas au restaurant " + restaurantId);
+        }
+        if (!dish.available()) {
+            throw new InvalidOrderException("Plat indisponible : " + dish.name());
+        }
+        return dish;
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getById(Long id) {
+        return orderMapper.toResponse(findOrder(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAll() {
+        return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getByClient(String clientId) {
+        return orderRepository.findByClientId(clientId).stream().map(orderMapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getByRestaurant(Long restaurantId) {
+        return orderRepository.findByRestaurantId(restaurantId).stream().map(orderMapper::toResponse).toList();
+    }
+
+    public OrderResponse updateStatus(Long id, OrderStatus newStatus) {
+        Order order = findOrder(id);
+        if (!TRANSITIONS.get(order.getStatus()).contains(newStatus)) {
+            throw new InvalidStatusTransitionException(order.getStatus(), newStatus);
+        }
+        order.setStatus(newStatus);
+        String type = newStatus == CANCELLED ? "order.cancelled" : "order.status.changed";
+        eventPublisher.publishEvent(toEvent(type, order));
+        return orderMapper.toResponse(order);
+    }
+
+    public OrderResponse cancel(Long id) {
+        return updateStatus(id, CANCELLED);
+    }
+
+    private OrderEvent toEvent(String type, Order order) {
+        return new OrderEvent(UUID.randomUUID(), type, order.getId(), order.getClientId(),
+                order.getRestaurantId(), order.getStatus(), order.getTotalAmount(),
+                order.getDeliveryAddress(), Instant.now());
+    }
+
+    private Order findOrder(Long id) {
+        return orderRepository.findById(id).orElseThrow(() -> new OrderNotFoundException(id));
+    }
+}
