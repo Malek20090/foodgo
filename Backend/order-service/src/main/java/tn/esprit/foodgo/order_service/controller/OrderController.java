@@ -3,6 +3,8 @@ package tn.esprit.foodgo.order_service.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
 import tn.esprit.foodgo.order_service.dto.UpdateStatusRequest;
@@ -20,8 +22,15 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse create(@Valid @RequestBody CreateOrderRequest request) {
-        return orderService.create(request);
+    public OrderResponse create(@Valid @RequestBody CreateOrderRequest request,
+                                @AuthenticationPrincipal Jwt jwt) {
+        // "sub" = identifiant unique de l'utilisateur dans Keycloak
+        return orderService.create(request, jwt.getSubject());
+    }
+
+    @GetMapping("/me")
+    public List<OrderResponse> myOrders(@AuthenticationPrincipal Jwt jwt) {
+        return orderService.getByClient(jwt.getSubject());
     }
 
     @GetMapping

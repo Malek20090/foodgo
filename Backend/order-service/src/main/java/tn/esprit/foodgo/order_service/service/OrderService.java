@@ -52,7 +52,7 @@ public class OrderService {
     private final RestaurantClient restaurantClient;
     private final ApplicationEventPublisher eventPublisher;
 
-    public OrderResponse create(CreateOrderRequest request) {
+    public OrderResponse create(CreateOrderRequest request, String clientId) {
         // 1. Appel synchrone (OpenFeign) : nom, prix et disponibilité des plats
         List<Long> dishIds = request.items().stream().map(OrderItemRequest::dishId).distinct().toList();
         Map<Long, DishDto> dishes = restaurantClient.getDishesByIds(dishIds).stream()
@@ -60,7 +60,7 @@ public class OrderService {
 
         // 2. Construction de la commande avec les prix officiels du restaurant
         Order order = Order.builder()
-                .clientId(request.clientId())
+                .clientId(clientId)
                 .restaurantId(request.restaurantId())
                 .deliveryAddress(request.deliveryAddress())
                 .build();

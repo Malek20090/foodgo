@@ -70,11 +70,11 @@ class OrderServiceTest {
             o.setStatus(OrderStatus.CREATED); // normalement fait par @PrePersist
             return o;
         });
-        CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana", List.of(
+        CreateOrderRequest request = new CreateOrderRequest(1L, "Ariana", List.of(
                 new OrderItemRequest(10L, 2),
                 new OrderItemRequest(11L, 1)));
 
-        OrderResponse response = orderService.create(request);
+        OrderResponse response = orderService.create(request, "client-1");
 
         assertThat(response.totalAmount()).isEqualByComparingTo("34.00");
         assertThat(response.items()).hasSize(2);
@@ -127,10 +127,10 @@ class OrderServiceTest {
     void create_unavailableDish() {
         when(restaurantClient.getDishesByIds(any())).thenReturn(List.of(
                 new DishDto(12L, 1L, "Lablabi", new BigDecimal("6.00"), false)));
-        CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana",
+        CreateOrderRequest request = new CreateOrderRequest(1L, "Ariana",
                 List.of(new OrderItemRequest(12L, 1)));
 
-        assertThatThrownBy(() -> orderService.create(request))
+        assertThatThrownBy(() -> orderService.create(request, "client-1"))
                 .isInstanceOf(InvalidOrderException.class)
                 .hasMessageContaining("indisponible");
     }
@@ -140,10 +140,10 @@ class OrderServiceTest {
     void create_dishFromOtherRestaurant() {
         when(restaurantClient.getDishesByIds(any())).thenReturn(List.of(
                 new DishDto(20L, 2L, "Burger", new BigDecimal("18.00"), true)));
-        CreateOrderRequest request = new CreateOrderRequest("client-1", 1L, "Ariana",
+        CreateOrderRequest request = new CreateOrderRequest(1L, "Ariana",
                 List.of(new OrderItemRequest(20L, 1)));
 
-        assertThatThrownBy(() -> orderService.create(request))
+        assertThatThrownBy(() -> orderService.create(request, "client-1"))
                 .isInstanceOf(InvalidOrderException.class);
     }
 }

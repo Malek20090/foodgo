@@ -3,6 +3,9 @@ REM ===== FoodGo : lancement de l'environnement de dev =====
 set JAVA_HOME=C:\Users\Malek\.jdks\ms-17.0.18
 set ROOT=%~dp0Backend
 
+echo [0/4] Keycloak (Docker, port 8180)...
+docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+
 echo [1/4] RabbitMQ (Docker)...
 docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 
@@ -22,4 +25,5 @@ echo Tout est lance. Attendre ~1 minute puis ouvrir :
 echo   Eureka   : http://localhost:8761
 echo   Swagger  : http://localhost:8082/swagger-ui.html
 echo   RabbitMQ : http://localhost:15672  (guest / guest)
+echo   Keycloak : http://localhost:8180  (admin / admin)
 pause

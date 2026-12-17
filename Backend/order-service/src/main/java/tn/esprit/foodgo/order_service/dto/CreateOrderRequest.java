@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/** Le client n'est plus envoyé dans le JSON : il est lu dans le token Keycloak. */
 public record CreateOrderRequest(
-        @NotBlank String clientId,      // plus tard : lu dans le token Keycloak
         @NotNull Long restaurantId,
         @NotBlank String deliveryAddress,
         @NotEmpty List<@Valid OrderItemRequest> items
