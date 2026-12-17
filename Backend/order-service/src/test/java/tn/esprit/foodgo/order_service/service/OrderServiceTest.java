@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
+import tn.esprit.foodgo.order_service.messaging.OrderEvent;
 import tn.esprit.foodgo.order_service.client.DishDto;
 import tn.esprit.foodgo.order_service.client.RestaurantClient;
 import tn.esprit.foodgo.order_service.dto.CreateOrderRequest;
@@ -26,7 +28,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.argThat;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -37,11 +41,14 @@ class OrderServiceTest {
     @Mock
     private RestaurantClient restaurantClient;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
-        orderService = new OrderService(orderRepository, new OrderMapper(), restaurantClient);
+        orderService = new OrderService(orderRepository, new OrderMapper(), restaurantClient, eventPublisher);
     }
 
     private Order orderWithStatus(OrderStatus status) {
@@ -72,6 +79,8 @@ class OrderServiceTest {
         assertThat(response.totalAmount()).isEqualByComparingTo("34.00");
         assertThat(response.items()).hasSize(2);
         assertThat(response.status()).isEqualTo(OrderStatus.CREATED);
+        verify(eventPublisher).publishEvent(argThat((Object e) ->
+                e instanceof OrderEvent oe && oe.type().equals("order.created")));
     }
 
     @Test
@@ -82,6 +91,8 @@ class OrderServiceTest {
         OrderResponse response = orderService.updateStatus(1L, OrderStatus.PAID);
 
         assertThat(response.status()).isEqualTo(OrderStatus.PAID);
+        verify(eventPublisher).publishEvent(argThat((Object e) ->
+                e instanceof OrderEvent oe && oe.type().equals("order.status.changed")));
     }
 
     @Test

@@ -1,0 +1,25 @@
+@echo off
+REM ===== FoodGo : lancement de l'environnement de dev =====
+set JAVA_HOME=C:\Users\Malek\.jdks\ms-17.0.18
+set ROOT=%~dp0Backend
+
+echo [1/4] RabbitMQ (Docker)...
+docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+
+echo [2/4] Eureka Server (8761)...
+start "Eureka 8761" cmd /k "cd /d %ROOT%\eureka-server && mvnw.cmd spring-boot:run"
+timeout /t 20 /nobreak >nul
+
+echo [3/4] Config Server (8888)...
+start "Config 8888" cmd /k "cd /d %ROOT%\config-server && mvnw.cmd spring-boot:run"
+timeout /t 20 /nobreak >nul
+
+echo [4/4] order-service (8082, profil mock)...
+start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mock"
+
+echo.
+echo Tout est lance. Attendre ~1 minute puis ouvrir :
+echo   Eureka   : http://localhost:8761
+echo   Swagger  : http://localhost:8082/swagger-ui.html
+echo   RabbitMQ : http://localhost:15672  (guest / guest)
+pause

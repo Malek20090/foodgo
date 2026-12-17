@@ -1,6 +1,7 @@
 package tn.esprit.foodgo.order_service.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.foodgo.order_service.client.DishDto;
@@ -10,6 +11,7 @@ import tn.esprit.foodgo.order_service.dto.OrderItemRequest;
 import tn.esprit.foodgo.order_service.exception.InvalidOrderException;
 import tn.esprit.foodgo.order_service.dto.OrderResponse;
 import tn.esprit.foodgo.order_service.mapper.OrderMapper;
+import tn.esprit.foodgo.order_service.messaging.OrderEvent;
 import tn.esprit.foodgo.order_service.entity.Order;
 import tn.esprit.foodgo.order_service.entity.OrderItem;
 import tn.esprit.foodgo.order_service.entity.OrderStatus;
@@ -18,9 +20,11 @@ import tn.esprit.foodgo.order_service.exception.OrderNotFoundException;
 import tn.esprit.foodgo.order_service.repository.OrderRepository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -46,6 +50,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final RestaurantClient restaurantClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OrderResponse create(CreateOrderRequest request) {
         // 1. Appel synchrone (OpenFeign) : nom, prix et disponibilité des plats
@@ -74,7 +79,9 @@ public class OrderService {
                 .map(OrderItem::getSubTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-        return orderMapper.toResponse(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+        eventPublisher.publishEvent(toEvent("order.created", saved));
+        return orderMapper.toResponse(saved);
     }
 
     private DishDto validateDish(DishDto dish, Long dishId, Long restaurantId) {
@@ -116,11 +123,19 @@ public class OrderService {
             throw new InvalidStatusTransitionException(order.getStatus(), newStatus);
         }
         order.setStatus(newStatus);
+        String type = newStatus == CANCELLED ? "order.cancelled" : "order.status.changed";
+        eventPublisher.publishEvent(toEvent(type, order));
         return orderMapper.toResponse(order);
     }
 
     public OrderResponse cancel(Long id) {
         return updateStatus(id, CANCELLED);
+    }
+
+    private OrderEvent toEvent(String type, Order order) {
+        return new OrderEvent(UUID.randomUUID(), type, order.getId(), order.getClientId(),
+                order.getRestaurantId(), order.getStatus(), order.getTotalAmount(),
+                order.getDeliveryAddress(), Instant.now());
     }
 
     private Order findOrder(Long id) {
