@@ -1,6 +1,6 @@
-# MS7 – notification-service
+# MS8 – notification-service (commun)
 
-**Responsable :** Yassmine Gragba · **Port :** 8087 · **Base :** H2 (mémoire)
+**Responsable :** Groupe · **Port :** 8087 · **Base :** H2 (mémoire)
 
 Notifications des utilisateurs (client, restaurateur, livreur) : « nouvelle commande », « commande acceptée », « livreur en route », « commande livrée »… Chaque événement RabbitMQ reçu devient une notification pour la bonne personne. Gère aussi les préférences de notification.
 
