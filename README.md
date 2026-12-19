@@ -4,7 +4,7 @@ Mini-projet **MT-41 · Applications Web Distribuées** – ESPRIT, année univer
 
 FoodGo met en relation **clients**, **restaurants** et **livreurs** : consultation des menus, commande, paiement, affectation automatique d'un livreur, suivi de la livraison en temps réel, notifications et avis.
 
-Équipe de **6 étudiants** : 6 microservices individuels + 1 microservice commun en technologie avancée (MongoDB) + l'infrastructure partagée.
+Équipe de **6 étudiants** : 6 microservices individuels + 2 microservices communs (paiement et notifications) + l'infrastructure partagée. Le suivi (tracking, MongoDB) est intégré à `delivery-service`.
 
 ![Architecture globale](Documentation/Diagrams/01-architecture-globale.png)
 
@@ -16,15 +16,15 @@ Classe **4SSA3** · Encadrant : **Omar Aloui**
 |---|---|---|---|
 | Hanin Saidi | [@han7722](https://github.com/han7722) | MS1 `restaurant-service` (H2) | API Gateway, pages catalogue |
 | Mohamed Malek Tebbini | [@Malek20090](https://github.com/Malek20090) | MS2 `order-service` (H2) | OpenFeign, Dockerfiles de l'infra, pages commandes |
-| Rania Kachroud | [@Raniakar](https://github.com/Raniakar) | MS3 `delivery-service` (H2) | RabbitMQ, Eureka, Config Server, pages livreur |
-| Malek Knani | [@Malekknani287](https://github.com/Malekknani287) | MS4 `payment-service` (MySQL) | Keycloak, page paiement |
-| Ezdin Jlidi | [@ezedinejlidi03](https://github.com/ezedinejlidi03) | MS6 `review-service` (H2) | Structure Angular, pages avis |
-| Yassmine Gragba | [@yasmine-w-pixel](https://github.com/yasmine-w-pixel) | MS7 `notification-service` (H2) | Docker Compose, notifications dans Angular |
-| Groupe | – | MS5 `tracking-service` (MongoDB, technologie avancée) | Front-end Angular, intégration |
+| Rania Kachroud | [@Raniakar](https://github.com/Raniakar) | MS3 `delivery-service` + tracking (H2 + MongoDB) | RabbitMQ, Eureka, Config Server, pages livreur |
+| Malek Knani | [@Malekknani287](https://github.com/Malekknani287) | MS5 `reclamation-service` + chat | Keycloak, page paiement |
+| Ezdin Jlidi | [@ezedinejlidi03](https://github.com/ezedinejlidi03) | MS4 `review-service` (H2) | Structure Angular, pages avis |
+| Yassmine Gragba | [@yasmine-w-pixel](https://github.com/yasmine-w-pixel) | MS6 `recrutement-service` | Docker Compose, notifications dans Angular |
+| Groupe | – | MS7 `payment-service` (MySQL) · MS8 `notification-service` (H2) | Front-end Angular, intégration |
 
 ## Stack technique
 
-Spring Boot 3 · Spring Cloud Gateway · Eureka · Spring Cloud Config · OpenFeign · RabbitMQ · Keycloak · H2 / MySQL / MongoDB · Swagger (springdoc) · Angular 18 · Docker Compose
+Spring Boot 4 · Spring Cloud Gateway · Eureka · Spring Cloud Config · OpenFeign · RabbitMQ · Keycloak · H2 / MySQL / MongoDB · Swagger (springdoc) · Angular 18 · Docker Compose
 
 ## Structure du dépôt
 
@@ -37,11 +37,12 @@ foodgo/
 │   ├── config-repo/          Fichiers .yml servis par le Config Server
 │   ├── restaurant-service/   MS1 (:8081, H2)
 │   ├── order-service/        MS2 (:8082, H2)
-│   ├── delivery-service/     MS3 (:8083, H2)
-│   ├── payment-service/      MS4 (:8084, MySQL)
-│   ├── review-service/       MS6 (:8086, H2)
-│   ├── notification-service/ MS7 (:8087, H2)
-│   └── tracking-service/     MS5 (:8085, MongoDB)
+│   ├── delivery-service/     MS3 (:8083, H2 + MongoDB pour le tracking)
+│   ├── review-service/       MS4 (:8086, H2)
+│   ├── reclamation-service/  MS5 (:8088) – réclamations + chat
+│   ├── recrutement-service/  MS6 (:8089)
+│   ├── payment-service/      MS7 commun (:8084, MySQL)
+│   └── notification-service/ MS8 commun (:8087, H2)
 ├── Frontend/
 │   ├── foodgo-web/           Application Angular (:4200)
 │   └── maquettes/            5 maquettes HTML/CSS (+ captures PNG)
@@ -90,10 +91,10 @@ docker compose up -d --build
 ## Avancement
 
 - [x] S1–S3 · Cadrage et conception
-- [ ] S4 · **Validation de la conception**
-- [ ] S5 · Les 7 microservices de base + Eureka + Config Server + API Gateway
+- [x] S4 · **Validation de la conception**
+- [ ] S5 · Les 8 microservices de base + Eureka + Config Server + API Gateway
 - [ ] S6 · Communication synchrone (OpenFeign)
-- [ ] S7 · Communication asynchrone (RabbitMQ) + MS5 MongoDB
+- [ ] S7 · Communication asynchrone (RabbitMQ) + tracking MongoDB
 - [ ] S8 · Sécurité Keycloak
 - [ ] S9 · Dockerisation
 - [ ] S10 · Démo et soutenance
