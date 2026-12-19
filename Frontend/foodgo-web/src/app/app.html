@@ -1,0 +1,16 @@
+<header class="top">
+  <a routerLink="/" class="logo">Food<b>Go</b></a>
+  <nav class="nav">
+    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
+  </nav>
+  <span class="sp"></span>
+  @if (auth.loggedIn()) {
+    <span class="user">{{ auth.username() }}</span>
+    <button class="btn ghost" (click)="auth.logout()">Déconnexion</button>
+  } @else {
+    <button class="btn" (click)="auth.login()">Connexion</button>
+  }
+</header>
+<main class="page">
+  <router-outlet />
+</main>

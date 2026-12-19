@@ -1,0 +1,16 @@
+/* FoodGo – palette reprise des maquettes (crème, orange, anthracite) */
+:root {
+  --bg: #FFF8F0; --card: #FFFFFF; --line: #EDE3D8; --ink: #1F1A17; --muted: #6B615A;
+  --orange: #E8590C; --orange-d: #B8430A; --tint: #FDE8DA; --green: #0E7C66; --green-t: #D8F0E9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 14px rgba(31, 26, 23, .05); }
+.btn {
+  border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--orange); color: #fff; justify-self: start;
+}
+.btn:hover { background: var(--orange-d); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
