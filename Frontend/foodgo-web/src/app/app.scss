@@ -1,0 +1,12 @@
+.top {
+  height: 72px; background: var(--card); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; padding: 0 40px; gap: 32px;
+}
+.logo { font-weight: 800; font-size: 28px; letter-spacing: -1px; color: var(--ink); text-decoration: none; }
+.logo b { color: var(--orange); }
+.nav { display: flex; gap: 24px; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+.nav a.on { color: var(--ink); font-weight: 600; }
+.sp { flex: 1; }
+.user { font-weight: 600; }
+.page { padding: 32px 40px; max-width: 1200px; margin: 0 auto; }
