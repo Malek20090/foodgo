@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { concat, last } from 'rxjs';
 import { ReclamationApi } from '../../api/reclamation.api';
 import { Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
+import { ReclamationChatService } from '../../core/reclamation-chat.service';
 import { hhmm } from '../../core/format';
 import { IconComponent } from '../../shared/icon';
 import { RECLAMATION_STATUS } from '../client/support';
@@ -70,6 +71,7 @@ import { RECLAMATION_STATUS } from '../client/support';
 export class AdminReclamations {
   private readonly api = inject(ReclamationApi);
   private readonly toast = inject(ToastService);
+  private readonly chat = inject(ReclamationChatService);
   protected readonly hhmm = hhmm;
   protected readonly st = RECLAMATION_STATUS;
   protected readonly statuses: ReclamationStatus[] = ['OUVERTE', 'EN_COURS', 'RESOLUE', 'REJETEE'];
@@ -87,6 +89,21 @@ export class AdminReclamations {
 
   constructor() {
     this.api.all().subscribe((l) => { this.list.set(l); this.selectedId.set(l[0]?.id ?? null); });
+
+    // Temps réel : messages du client et changements de statut de la réclamation affichée
+    effect((onCleanup) => {
+      const id = this.selectedId();
+      if (id === null) return;
+      const sub = this.chat.watch(id).subscribe((e) => {
+        if (e.kind === 'status') {
+          this.list.update((l) => l.map((x) => (x.id === id ? { ...x, status: e.status } : x)));
+        } else if (e.message.from === 'CLIENT') {
+          // nos propres réponses (SUPPORT) sont déjà affichées
+          this.list.update((l) => l.map((x) => (x.id === id ? { ...x, messages: [...x.messages, e.message] } : x)));
+        }
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   protected setStatus(r: Reclamation, status: ReclamationStatus): void {

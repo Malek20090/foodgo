@@ -1,9 +1,10 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReclamationApi } from '../../api/reclamation.api';
 import { OrderApi } from '../../api/order.api';
 import { Order, Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
+import { ReclamationChatService } from '../../core/reclamation-chat.service';
 import { hhmm } from '../../core/format';
 import { IconComponent } from '../../shared/icon';
 
@@ -103,6 +104,7 @@ export class Support {
   private readonly api = inject(ReclamationApi);
   private readonly orderApi = inject(OrderApi);
   private readonly toast = inject(ToastService);
+  private readonly chat = inject(ReclamationChatService);
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   protected readonly hhmm = hhmm;
   protected readonly st = RECLAMATION_STATUS;
@@ -122,6 +124,22 @@ export class Support {
   constructor() {
     this.api.mine().subscribe((l) => { this.list.set(l); this.selectedId.set(l[0]?.id ?? null); });
     this.orderApi.mine().subscribe({ next: (o) => this.orders.set([...o].reverse()), error: () => this.orders.set([]) });
+
+    // Temps réel : réponses du support et changements de statut de la réclamation ouverte
+    effect((onCleanup) => {
+      const id = this.selectedId();
+      if (id === null) return;
+      const sub = this.chat.watch(id).subscribe((e) => {
+        if (e.kind === 'status') {
+          this.list.update((l) => l.map((r) => (r.id === id ? { ...r, status: e.status } : r)));
+        } else if (e.message.from === 'SUPPORT') {
+          // nos propres messages (CLIENT) sont déjà affichés
+          this.typing.set(false);
+          this.push(id, e.message);
+        }
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   protected create(): void {
@@ -144,6 +162,7 @@ export class Support {
     this.typing.set(true);
     this.api.send(r.id, text.trim()).subscribe({
       // Le vrai service renvoie le message du client (déjà affiché) ; le mock renvoie une réponse du support.
+      // Le vrai service renvoie notre message (déjà affiché) ; la réponse du support arrive par le chat temps réel.
       next: (m) => { this.typing.set(false); if (m.from === 'SUPPORT') this.push(r.id, m); },
       error: (e) => { this.typing.set(false); this.toast.show(e.error?.message ?? 'Message non envoyé', 'error'); },
     });
