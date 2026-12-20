@@ -36,7 +36,7 @@ import { RECLAMATION_STATUS } from '../client/support';
           @if (selected(); as r) {
             <div class="spread">
               <div><h2>#{{ r.orderId }} · {{ r.type }}</h2><span class="muted small">Ouverte à {{ hhmm(r.createdAt) }}</span></div>
-              <select class="input" [ngModel]="r.status" (ngModelChange)="setStatus(r, $event)" aria-label="Statut">
+              <select class="input" [ngModel]="r.status" (ngModelChange)="setStatus(r, $event)" [disabled]="isClosed(r)" aria-label="Statut">
                 @for (s of statuses; track s) { <option [value]="s">{{ st[s].label }}</option> }
               </select>
             </div>
@@ -45,14 +45,20 @@ import { RECLAMATION_STATUS } from '../client/support';
                 <div class="msg" [class.me]="m.from === 'SUPPORT'"><strong class="small">{{ m.from === 'SUPPORT' ? 'Support' : 'Client' }}</strong>{{ m.text }}</div>
               } @empty { <p class="muted small">Pas encore de message.</p> }
             </div>
+            @if (isClosed(r)) {
+              <p class="closed small">Réclamation {{ st[r.status].label.toLowerCase() }} : le chat est fermé (lecture seule).</p>
+            }
             <form class="row" (ngSubmit)="reply(r)">
-              <input class="input grow" [(ngModel)]="text" name="text" placeholder="Répondre au client…" />
-              <button class="btn" type="submit" [disabled]="!text.trim()"><app-icon name="send" [size]="16" /> Envoyer</button>
+              <input class="input grow" [(ngModel)]="text" name="text" [disabled]="isClosed(r)"
+                     [placeholder]="isClosed(r) ? 'Chat fermé' : 'Répondre au client…'" />
+              <button class="btn" type="submit" [disabled]="isClosed(r) || !text.trim()"><app-icon name="send" [size]="16" /> Envoyer</button>
             </form>
-            <div class="row">
-              <button class="btn green sm" type="button" (click)="setStatus(r, 'RESOLUE')">Marquer résolue</button>
-              <button class="btn ghost sm" type="button" (click)="setStatus(r, 'REJETEE')">Rejeter</button>
-            </div>
+            @if (!isClosed(r)) {
+              <div class="row">
+                <button class="btn green sm" type="button" (click)="setStatus(r, 'RESOLUE')">Marquer résolue</button>
+                <button class="btn ghost sm" type="button" (click)="setStatus(r, 'REJETEE')">Rejeter</button>
+              </div>
+            }
           } @else { <div class="empty"><h3>Choisis une réclamation</h3></div> }
         </section>
       </div>
@@ -66,6 +72,8 @@ import { RECLAMATION_STATUS } from '../client/support';
     .messages { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--soft); min-height: 220px; }
     .msg { max-width: 75%; padding: 10px 14px; border-radius: 16px; background: var(--card); display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
     .msg.me { align-self: flex-end; background: var(--primary); color: #FFFFFF; }
+    .closed { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); color: var(--sub); }
+    input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
   `,
 })
 export class AdminReclamations {
@@ -104,6 +112,11 @@ export class AdminReclamations {
       });
       onCleanup(() => sub.unsubscribe());
     });
+  }
+
+  /** Résolue ou rejetée : reclamation-service refuse les nouveaux messages (409) */
+  protected isClosed(r: Reclamation): boolean {
+    return r.status === 'RESOLUE' || r.status === 'REJETEE';
   }
 
   protected setStatus(r: Reclamation, status: ReclamationStatus): void {
