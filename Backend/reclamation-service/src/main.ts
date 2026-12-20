@@ -3,8 +3,12 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { registerWithEureka } from './eureka.js';
 import { ValidationPipe } from '@nestjs/common';
+import { getNumber, loadConfig } from './config/settings.js';
 
 async function bootstrap() {
+  // 1. Charger la configuration depuis le Config Server (avant tout le reste)
+  await loadConfig();
+
   const app = await NestFactory.create(AppModule);
 
   // Valide automatiquement les DTO (erreur 400 si les données sont mauvaises)
@@ -31,7 +35,8 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true }, // garde le token après un rafraîchissement
   });
 
-  const port = Number(process.env.PORT ?? 8088);
+  // Port : server.port dans config-repo/reclamation-service.yml
+  const port = getNumber('server.port', 8088);
   await app.listen(port);
 
   // Inscrit le service dans Eureka

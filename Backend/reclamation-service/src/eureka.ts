@@ -1,4 +1,5 @@
 import eureka from 'eureka-js-client';
+import { getString } from './config/settings.js';
 
 const { Eureka } = eureka;
 
@@ -7,7 +8,8 @@ let client: InstanceType<typeof Eureka> | undefined;
 
 // Inscrit reclamation-service dans l'annuaire Eureka (port 8761)
 export function registerWithEureka(port: number) {
-  const host = process.env.EUREKA_HOST ?? 'localhost';
+  // Adresse d'Eureka : eureka.client.service-url.defaultZone (config-repo/application.yml)
+  const zone = new URL(getString('eureka.client.service-url.defaultZone', 'http://localhost:8761/eureka'));
   const myHost = process.env.SERVICE_HOST ?? 'localhost';
 
   const c = new Eureka({
@@ -25,7 +27,11 @@ export function registerWithEureka(port: number) {
         name: 'MyOwn',
       },
     },
-    eureka: { host, port: 8761, servicePath: '/eureka/apps/' },
+    eureka: {
+      host: zone.hostname,
+      port: Number(zone.port || 80),
+      servicePath: `${zone.pathname.replace(/\/$/, '')}/apps/`,
+    },
   });
   client = c;
 

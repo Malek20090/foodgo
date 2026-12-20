@@ -2,6 +2,7 @@ import {
   ForbiddenException, Injectable, Logger, NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
 import { findServiceUrl } from '../eureka.js';
+import { getString } from '../config/settings.js';
 import type { AuthenticatedUser } from '../common/authenticated-user.js';
 
 /** Ce qu'on lit dans la réponse de GET /api/orders/{id} (order-service) */
@@ -14,7 +15,7 @@ export interface OrderInfo {
 /**
  * Appel synchrone vers order-service (équivalent d'OpenFeign en Spring).
  * - L'adresse d'order-service est cherchée dans Eureka (ORDER-SERVICE),
- *   sinon on utilise ORDER_SERVICE_URL (défaut http://localhost:8082).
+ *   sinon on utilise reclamation.order-service-url (Config Server, défaut http://localhost:8082).
  * - Le token du client est transmis tel quel : order-service applique sa propre sécurité.
  */
 @Injectable()
@@ -27,7 +28,7 @@ export class OrderClient {
       this.logger.log(`order-service trouvé dans Eureka : ${fromEureka}`);
       return fromEureka;
     }
-    const fallback = process.env.ORDER_SERVICE_URL ?? 'http://localhost:8082';
+    const fallback = getString('reclamation.order-service-url', 'http://localhost:8082');
     this.logger.warn(`ORDER-SERVICE absent d'Eureka, adresse par défaut : ${fallback}`);
     return fallback;
   }
