@@ -125,10 +125,14 @@ export class Support {
   }
 
   protected create(): void {
-    this.api.create(this.newOrderId, this.newType).subscribe((r) => {
-      this.list.update((l) => [r, ...l.filter((x) => x.id !== r.id)]);
-      this.selectedId.set(r.id);
-      this.toast.show('Réclamation ouverte');
+    this.api.create(this.newOrderId, this.newType).subscribe({
+      next: (r) => {
+        this.list.update((l) => [r, ...l.filter((x) => x.id !== r.id)]);
+        this.selectedId.set(r.id);
+        this.toast.show('Réclamation ouverte');
+      },
+      // 404 commande inconnue, 403 pas la tienne, 409 déjà une réclamation ouverte (message de NestJS)
+      error: (e) => this.toast.show(e.error?.message ?? 'Réclamation impossible', 'error', 4000),
     });
   }
 
@@ -138,7 +142,11 @@ export class Support {
     this.push(r.id, { from: 'CLIENT', text: text.trim(), at: new Date().toISOString() });
     this.text = '';
     this.typing.set(true);
-    this.api.send(r.id, text.trim()).subscribe((answer) => { this.typing.set(false); this.push(r.id, answer); });
+    this.api.send(r.id, text.trim()).subscribe({
+      // Le vrai service renvoie le message du client (déjà affiché) ; le mock renvoie une réponse du support.
+      next: (m) => { this.typing.set(false); if (m.from === 'SUPPORT') this.push(r.id, m); },
+      error: (e) => { this.typing.set(false); this.toast.show(e.error?.message ?? 'Message non envoyé', 'error'); },
+    });
   }
 
   private push(id: number, m: Reclamation['messages'][number]): void {
