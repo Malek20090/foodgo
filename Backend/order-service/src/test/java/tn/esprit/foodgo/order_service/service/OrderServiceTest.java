@@ -146,4 +146,58 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.create(request, "client-1"))
                 .isInstanceOf(InvalidOrderException.class);
     }
+    @Test
+    @DisplayName("getById : un client ne peut pas voir la commande d'un autre client (403)")
+    void getById_otherClient_isForbidden() {
+        orderWithStatus(OrderStatus.CREATED);
+
+        assertThatThrownBy(() -> orderService.getById(1L, "client-2"))
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("getById : le client propriétaire voit sa commande")
+    void getById_owner_ok() {
+        orderWithStatus(OrderStatus.CREATED);
+
+        assertThat(orderService.getById(1L, "client-1").id()).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("cancel : un client ne peut pas annuler la commande d'un autre client")
+    void cancel_otherClient_isForbidden() {
+        orderWithStatus(OrderStatus.CREATED);
+
+        assertThatThrownBy(() -> orderService.cancel(1L, "client-2"))
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+    }
+    @Test
+    @DisplayName("markPaid : payment.completed fait passer la commande de CREATED à PAID")
+    void markPaid_created_becomesPaid() {
+        Order order = orderWithStatus(OrderStatus.CREATED);
+
+        assertThat(orderService.markPaid(1L, BigDecimal.TEN)).isTrue();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+        verify(eventPublisher).publishEvent(any(OrderEvent.class));
+    }
+
+    @Test
+    @DisplayName("markPaid : message reçu deux fois -> ignoré la 2e fois (idempotent)")
+    void markPaid_alreadyPaid_isIgnored() {
+        Order order = orderWithStatus(OrderStatus.PAID);
+
+        assertThat(orderService.markPaid(1L, BigDecimal.TEN)).isFalse();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    @DisplayName("getSummary : renvoie montant et statut pour payment-service")
+    void getSummary_returnsAmountAndStatus() {
+        orderWithStatus(OrderStatus.CREATED);
+
+        var summary = orderService.getSummary(1L, null);
+
+        assertThat(summary.totalAmount()).isEqualByComparingTo("10");
+        assertThat(summary.status()).isEqualTo(OrderStatus.CREATED);
+    }
 }
