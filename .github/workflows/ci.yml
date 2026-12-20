@@ -31,10 +31,10 @@ jobs:
           cache: maven
           cache-dependency-path: Backend/${{ matrix.service }}/pom.xml
 
+      # Maven déjà installé sur la machine GitHub : pas de téléchargement par mvnw
+      # (ce téléchargement échoue parfois et fait rater le job pour rien)
       - name: Lancer les tests (JUnit + Mockito + MockMvc)
-        run: |
-          chmod +x mvnw
-          ./mvnw -B test
+        run: mvn -B test
 
       - name: Garder le rapport des tests
         if: always()
