@@ -10,8 +10,11 @@ let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 function keycloak() {
   if (!issuer || !jwks) {
     issuer = getString('spring.security.oauth2.resourceserver.jwt.issuer-uri', 'http://localhost:8180/realms/foodgo');
-    // Clés publiques de Keycloak, téléchargées une fois puis gardées en cache
-    jwks = createRemoteJWKSet(new URL(`${issuer}/protocol/openid-connect/certs`));
+    // Clés publiques de Keycloak, téléchargées une fois puis gardées en cache.
+    // Dans Docker, l'issuer du token reste http://localhost:8180/... (vu par le navigateur)
+    // mais le conteneur doit joindre Keycloak par son nom : KEYCLOAK_JWKS_URL=http://keycloak:8080/.../certs
+    const jwksUrl = process.env.KEYCLOAK_JWKS_URL ?? `${issuer}/protocol/openid-connect/certs`;
+    jwks = createRemoteJWKSet(new URL(jwksUrl));
   }
   return { issuer, jwks };
 }
