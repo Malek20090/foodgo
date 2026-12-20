@@ -8,7 +8,7 @@ import { mock } from './mock';
  * recrutement-service (port 8089) — Yassmine Gragba.
  * ➜ Quand ton service tourne : passe USE_MOCK à false.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const LIST: Candidature[] = [
   { id: 1, type: 'LIVREUR', fullName: 'Amine B.', phone: '22 000 000', city: 'Ariana', details: 'Scooter', status: 'EN_ATTENTE' },
