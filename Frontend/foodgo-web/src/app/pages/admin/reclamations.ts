@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { concat, last } from 'rxjs';
 import { ReclamationApi } from '../../api/reclamation.api';
 import { Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
@@ -89,15 +90,29 @@ export class AdminReclamations {
   }
 
   protected setStatus(r: Reclamation, status: ReclamationStatus): void {
-    this.api.updateStatus(r.id, status).subscribe(() => {
-      this.list.update((l) => l.map((x) => (x.id === r.id ? { ...x, status } : x)));
-      this.toast.show(`Réclamation #${r.id} : ${this.st[status].label}`);
+    if (status === r.status) return;
+    // reclamation-service n'autorise pas OUVERTE → RESOLUE directement : on passe par EN_COURS
+    const steps: ReclamationStatus[] = r.status === 'OUVERTE' && status === 'RESOLUE' ? ['EN_COURS', 'RESOLUE'] : [status];
+    concat(...steps.map((s) => this.api.updateStatus(r.id, s))).pipe(last()).subscribe({
+      next: () => {
+        this.list.update((l) => l.map((x) => (x.id === r.id ? { ...x, status } : x)));
+        this.toast.show(`Réclamation #${r.id} : ${this.st[status].label}`);
+      },
+      error: (e) => this.toast.show(e.error?.message ?? 'Changement de statut refusé', 'error'),
     });
   }
 
   protected reply(r: Reclamation): void {
-    const msg = { from: 'SUPPORT' as const, text: this.text.trim(), at: new Date().toISOString() };
-    this.list.update((l) => l.map((x) => (x.id === r.id ? { ...x, messages: [...x.messages, msg], status: x.status === 'OUVERTE' ? 'EN_COURS' : x.status } : x)));
+    const text = this.text.trim();
+    if (!text) return;
     this.text = '';
+    this.api.send(r.id, text).subscribe({
+      next: (m) => {
+        // l'admin écrit en tant que SUPPORT ; une réclamation OUVERTE passe EN_COURS à la première réponse
+        this.list.update((l) => l.map((x) => (x.id === r.id ? { ...x, messages: [...x.messages, { ...m, from: 'SUPPORT' as const }] } : x)));
+        if (r.status === 'OUVERTE') this.setStatus(r, 'EN_COURS');
+      },
+      error: (e) => this.toast.show(e.error?.message ?? 'Message non envoyé', 'error'),
+    });
   }
 }
