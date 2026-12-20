@@ -6,6 +6,7 @@ import { Message } from './entities/message.entity.js';
 import { MessageSender, ReclamationStatus } from './entities/enums.js';
 import { CreateReclamationDto } from './dto/create-reclamation.dto.js';
 import type { AuthenticatedUser } from '../common/authenticated-user.js';
+import { OrderClient } from '../order/order.client.js';
 
 // Changements de statut autorisés
 const TRANSITIONS: Record<ReclamationStatus, ReclamationStatus[]> = {
@@ -20,10 +21,15 @@ export class ReclamationService {
   constructor(
     @InjectRepository(Reclamation) private readonly reclamations: Repository<Reclamation>,
     @InjectRepository(Message) private readonly messages: Repository<Message>,
+    private readonly orders: OrderClient,
   ) {}
 
   /** CLIENT : créer une réclamation sur une de ses commandes */
   async create(dto: CreateReclamationDto, user: AuthenticatedUser) {
+    // 1. La commande existe-t-elle et appartient-elle au client ? (appel à order-service)
+    await this.orders.assertOrderBelongsTo(dto.orderId, user);
+
+    // 2. Pas deux réclamations ouvertes sur la même commande
     const active = await this.reclamations.findOne({
       where: {
         orderId: dto.orderId,

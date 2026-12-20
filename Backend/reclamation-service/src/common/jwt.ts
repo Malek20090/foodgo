@@ -16,5 +16,5 @@ export async function verifyToken(token: string): Promise<AuthenticatedUser> {
   const { payload } = await jwtVerify(token, JWKS, { issuer: ISSUER });
   const realmAccess = payload.realm_access as { roles?: string[] } | undefined;
   if (!payload.sub) throw new Error('Token sans "sub"');
-  return { sub: payload.sub, roles: realmAccess?.roles ?? [] };
+  return { sub: payload.sub, roles: realmAccess?.roles ?? [], token };
 }
