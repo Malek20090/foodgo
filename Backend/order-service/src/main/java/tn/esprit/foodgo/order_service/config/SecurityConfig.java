@@ -1,5 +1,6 @@
 package tn.esprit.foodgo.order_service.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -33,6 +34,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()))  // console H2
             .authorizeHttpRequests(auth -> auth
+                // Suite d'une requête déjà autorisée (flux SSE, page d'erreur) : pas de 2e contrôle
+                .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                 // Documentation, santé, console H2 : publics
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
                         "/actuator/health/**", "/actuator/info", "/h2-console/**").permitAll()

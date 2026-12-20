@@ -1,5 +1,7 @@
 # FoodGo 🛵 – Plateforme de livraison de repas en microservices
 
+[![CI](https://github.com/Malek20090/foodgo/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Malek20090/foodgo/actions/workflows/ci.yml)
+
 Mini-projet **MT-41 · Applications Web Distribuées** – ESPRIT, année universitaire 2026-2027.
 
 FoodGo met en relation **clients**, **restaurants** et **livreurs** : consultation des menus, commande, paiement, affectation automatique d'un livreur, suivi de la livraison en temps réel, notifications et avis.

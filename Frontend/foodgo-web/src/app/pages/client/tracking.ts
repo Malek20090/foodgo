@@ -1,12 +1,14 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, of, switchMap, timer } from 'rxjs';
+import { catchError, forkJoin, merge, of, switchMap, timer } from 'rxjs';
 import { OrderApi } from '../../api/order.api';
 import { DeliveryApi } from '../../api/delivery.api';
 import { ReviewApi } from '../../api/review.api';
 import { RestaurantApi } from '../../api/restaurant.api';
 import { ToastService } from '../../core/toast.service';
+import { OrderStreamService } from '../../core/order-stream.service';
+import { StatusHistory } from '../../api/models';
 import { dt, hhmm } from '../../core/format';
 import { ConfettiComponent } from '../../shared/confetti';
 import { IconComponent } from '../../shared/icon';
@@ -84,11 +86,14 @@ const MOODS = [
                 @for (s of timeline; track s.status; let i = $index) {
                   <li [class.done]="i < step()" [class.now]="i === step()">
                     <span class="dot"></span>
-                    <div><strong>{{ s.label }}</strong>@if (i === step()) { <br /><span class="muted small">Mis à jour à {{ hhmm(o.updatedAt) }}</span> }</div>
+                    <div><strong>{{ s.label }}</strong>@if (stepInfo()[s.status]; as h) { <br /><span class="muted small">{{ hhmm(h.changedAt) }} · {{ h.changedBy }}</span> }</div>
                   </li>
                 }
               </ol>
-              @if (o.status === 'CANCELLED') { <span class="badge grey">Commande annulée</span> }
+              @if (o.status === 'CANCELLED') {
+                <span class="badge grey">Annulée{{ stepInfo()['CANCELLED'] ? ' à ' + hhmm(stepInfo()['CANCELLED']!.changedAt) + ' · ' + stepInfo()['CANCELLED']!.changedBy : '' }}</span>
+              }
+              <span class="live small"><i></i> Suivi en direct</span>
             </div>
 
             @if (courier(); as c) {
@@ -124,6 +129,9 @@ const MOODS = [
     .timeline li.now { color: var(--ink); }
     .timeline li.now .dot { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 5px var(--peach); }
     .courier { display: flex; align-items: center; gap: 12px; }
+    .live { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-weight: 700; }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: live 1.4s ease-in-out infinite; }
+    @keyframes live { 50% { opacity: .3; } }
     .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; font-size: 20px; }
     .help { display: flex; align-items: center; gap: 12px; color: var(--primary); }
     .help strong { color: var(--ink); }
@@ -152,13 +160,35 @@ export class Tracking {
   protected readonly notFound = signal(false);
   private readonly orderId = computed(() => Number(this.id()));
 
-  /** La commande, relue toutes les 5 secondes. */
-  protected readonly order = toSignal(
+  private readonly stream = inject(OrderStreamService);
+
+  /**
+   * La commande et son historique : rechargés dès que order-service pousse un changement (SSE),
+   * et toutes les 30 s par sécurité si le flux est coupé.
+   */
+  private readonly data = toSignal(
     toObservable(this.orderId).pipe(
-      switchMap((id) => timer(0, 5000).pipe(switchMap(() => this.orderApi.get(id)))),
+      switchMap((id) =>
+        merge(timer(0, 30000), this.stream.watch(id)).pipe(
+          switchMap(() =>
+            forkJoin({
+              order: this.orderApi.get(id),
+              history: this.orderApi.history(id).pipe(catchError(() => of([] as StatusHistory[]))),
+            }),
+          ),
+        ),
+      ),
       catchError(() => { this.notFound.set(true); return of(undefined); }),
     ),
   );
+  protected readonly order = computed(() => this.data()?.order);
+
+  /** Pour chaque statut : la 1re fois qu'il a été atteint (heure + auteur). */
+  protected readonly stepInfo = computed(() => {
+    const info: Partial<Record<string, StatusHistory>> = {};
+    for (const h of this.data()?.history ?? []) info[h.status] ??= h;
+    return info;
+  });
   protected readonly courier = toSignal(toObservable(this.orderId).pipe(switchMap((id) => this.deliveryApi.byOrder(id))));
   private readonly names = toSignal(this.restaurantApi.names(), { initialValue: {} as Record<number, string | undefined> });
   protected readonly restaurantName = computed(() => this.names()[this.order()?.restaurantId ?? 0] ?? 'Ton resto');
