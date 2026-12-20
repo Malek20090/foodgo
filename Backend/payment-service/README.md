@@ -1,6 +1,6 @@
-# MS4 – payment-service
+# MS7 – payment-service (commun)
 
-**Responsable :** Malek Knani · **Port :** 8084 · **Base :** MySQL 8 (`foodgo_payment`)
+**Responsable :** Groupe · **Port :** 8084 · **Base :** MySQL 8 (`foodgo_payment`)
 
 Paiements (carte simulée / à la livraison) et remboursements.
 
