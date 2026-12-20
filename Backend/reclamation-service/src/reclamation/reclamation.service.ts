@@ -7,6 +7,7 @@ import { MessageSender, ReclamationStatus } from './entities/enums.js';
 import { CreateReclamationDto } from './dto/create-reclamation.dto.js';
 import type { AuthenticatedUser } from '../common/authenticated-user.js';
 import { OrderClient } from '../order/order.client.js';
+import { ReclamationEventPublisher } from '../messaging/reclamation-event.publisher.js';
 
 // Changements de statut autorisés
 const TRANSITIONS: Record<ReclamationStatus, ReclamationStatus[]> = {
@@ -22,6 +23,7 @@ export class ReclamationService {
     @InjectRepository(Reclamation) private readonly reclamations: Repository<Reclamation>,
     @InjectRepository(Message) private readonly messages: Repository<Message>,
     private readonly orders: OrderClient,
+    private readonly events: ReclamationEventPublisher,
   ) {}
 
   /** CLIENT : créer une réclamation sur une de ses commandes */
@@ -43,6 +45,8 @@ export class ReclamationService {
     const saved = await this.reclamations.save(
       this.reclamations.create({ orderId: dto.orderId, type: dto.type, clientId: user.sub, messages: [] }),
     );
+    // 3. Prévenir les autres services (RabbitMQ)
+    await this.events.publish('reclamation.created', saved);
     return this.toResponse(saved);
   }
 
@@ -78,8 +82,12 @@ export class ReclamationService {
     if (!TRANSITIONS[r.status].includes(status)) {
       throw new ConflictException(`Passage de ${r.status} à ${status} interdit`);
     }
+    const previous = r.status;
     r.status = status;
-    return this.toResponse(await this.reclamations.save(r));
+    const saved = await this.reclamations.save(r);
+    // Prévenir les autres services (ex. payment-service rembourse si RESOLUE)
+    await this.events.publish('reclamation.status.changed', saved, previous);
+    return this.toResponse(saved);
   }
 
   /** Propriétaire ou ADMIN : envoyer un message dans le chat */
