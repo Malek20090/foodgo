@@ -7,7 +7,9 @@ import tn.esprit.foodgo.recrutement_service.entity.StatutCandidature;
 import tn.esprit.foodgo.recrutement_service.entity.TypeCandidature;
 import tn.esprit.foodgo.recrutement_service.exception.CandidatureNotFoundException;
 import tn.esprit.foodgo.recrutement_service.exception.InvalidStatusTransitionException;
+import tn.esprit.foodgo.recrutement_service.messaging.CandidatureEvent;
 import tn.esprit.foodgo.recrutement_service.repository.CandidatureRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,9 +20,11 @@ import java.util.List;
 public class CandidatureService {
 
     private final CandidatureRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public CandidatureService(CandidatureRepository repository) {
+    public CandidatureService(CandidatureRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     /** Dépôt d'une candidature (visiteur, sans compte). */
@@ -34,8 +38,10 @@ public class CandidatureService {
         c.setDetails(request.details());
         c.setStatus(StatutCandidature.EN_ATTENTE);
         c.setCreatedAt(LocalDateTime.now());
-        return repository.save(c);
-        // TODO étape suivante : publier l'événement candidature.created (RabbitMQ)
+        Candidature saved = repository.save(c);
+        // envoyé sur RabbitMQ après l'enregistrement (voir CandidatureEventPublisher)
+        events.publishEvent(CandidatureEvent.of(CandidatureEvent.CREATED, saved));
+        return saved;
     }
 
     /** Liste pour l'admin, filtrée par type si ?type= est donné. */
@@ -65,7 +71,9 @@ public class CandidatureService {
                     "La candidature " + id + " est déjà " + c.getStatus() + " : décision impossible");
         }
         c.setStatus(nouveau);
-        return repository.save(c);
-        // TODO étape suivante : publier l'événement candidature.decided (RabbitMQ)
+        Candidature saved = repository.save(c);
+        // notification-service préviendra le candidat
+        events.publishEvent(CandidatureEvent.of(CandidatureEvent.DECIDED, saved));
+        return saved;
     }
 }
