@@ -1,6 +1,12 @@
 @echo off
 REM ===== FoodGo : lancement de l'environnement de dev =====
-set JAVA_HOME=C:\Users\Malek\.jdks\ms-17.0.18
+REM --- Java 17 : chacun met SON chemin dans start-dev.local.bat (fichier ignore par Git) ---
+REM     Exemple de contenu :  set JAVA_HOME=C:\Program Files\Java\jdk-17
+if exist "%~dp0start-dev.local.bat" call "%~dp0start-dev.local.bat"
+if defined JAVA_HOME set "PATH=%JAVA_HOME%\bin;%PATH%"
+where java >nul 2>&1 || (echo [ERREUR] Java introuvable. Installe un JDK 17 ou cree start-dev.local.bat avec : set JAVA_HOME=C:\chemin\vers\jdk-17 & pause & exit /b 1)
+java -version 2>&1 | findstr /C:"version \"17" >nul || echo [ATTENTION] Java 17 non detecte : verifie JAVA_HOME dans start-dev.local.bat
+docker info >nul 2>&1 || (echo [ERREUR] Docker ne repond pas : lance Docker Desktop puis relance ce script. & pause & exit /b 1)
 set ROOT=%~dp0Backend
 
 echo [0/4] Keycloak (Docker, port 8180)...
