@@ -6,19 +6,30 @@ import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-    // Valide automatiquement les DTO (erreur 400 si les données sont mauvaises)
+
+  // Valide automatiquement les DTO (erreur 400 si les données sont mauvaises)
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
   // Toutes les routes commencent par /api/reclamations
   app.setGlobalPrefix('api/reclamations');
 
   // Swagger : documentation de l'API sur /swagger-ui
+  // Bouton "Authorize" : coller un token Keycloak (scripts/get-token.ps1)
   const config = new DocumentBuilder()
     .setTitle('FoodGo - reclamation-service')
-    .setDescription('Réclamations des clients et chat avec le support')
+    .setDescription(
+      'Réclamations des clients et chat avec le support.\n\n' +
+        'Sécurité : JWT Keycloak (realm foodgo). Obtenir un token : ' +
+        '`./scripts/get-token.ps1 client1` ou `./scripts/get-token.ps1 admin1`, ' +
+        'puis bouton **Authorize**.',
+    )
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('swagger-ui', app, document);
+  SwaggerModule.setup('swagger-ui', app, document, {
+    swaggerOptions: { persistAuthorization: true }, // garde le token après un rafraîchissement
+  });
 
   const port = Number(process.env.PORT ?? 8088);
   await app.listen(port);

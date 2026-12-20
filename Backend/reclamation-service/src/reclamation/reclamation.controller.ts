@@ -1,7 +1,7 @@
 import {
   Body, Controller, Get, Param, ParseEnumPipe, ParseIntPipe, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ReclamationService } from './reclamation.service.js';
 import { CreateReclamationDto } from './dto/create-reclamation.dto.js';
 import { UpdateStatusDto } from './dto/update-status.dto.js';
@@ -10,14 +10,15 @@ import { ReclamationStatus } from './entities/enums.js';
 import { CurrentUser } from '../common/current-user.decorator.js';
 import { Roles } from '../common/roles.decorator.js';
 import { RolesGuard } from '../common/roles.guard.js';
-import { DevAuthGuard } from '../common/dev-auth.guard.js';
+import { JwtAuthGuard } from '../common/jwt-auth.guard.js';
+import { Public } from '../common/public.decorator.js';
 import type { AuthenticatedUser } from '../common/authenticated-user.js';
 
 // Préfixe global /api/reclamations (main.ts) : les chemins ci-dessous viennent après.
+// Sécurité : JWT Keycloak obligatoire (401), puis contrôle des rôles (403).
 @ApiTags('Réclamations')
-@ApiHeader({ name: 'x-user-id', required: false, description: 'TEMPORAIRE avant Keycloak : id utilisateur (défaut client-test)' })
-@ApiHeader({ name: 'x-user-role', required: false, description: 'TEMPORAIRE avant Keycloak : CLIENT ou ADMIN (défaut CLIENT)' })
-@UseGuards(DevAuthGuard, RolesGuard)
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller()
 export class ReclamationController {
   constructor(private readonly service: ReclamationService) {}
@@ -25,7 +26,8 @@ export class ReclamationController {
   // L'ordre compte : "ping" et "me" doivent être déclarés avant ":id".
 
   @Get('ping')
-  @ApiOperation({ summary: 'Test : renvoie "pong"' })
+  @Public()
+  @ApiOperation({ summary: 'Test : renvoie "pong" (sans token)' })
   ping(): string {
     return 'pong';
   }
