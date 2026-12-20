@@ -71,15 +71,8 @@ public class OrderController {
         return orderService.getSummary(id, ownerIdIfClient(jwt, auth));
     }
 
-    /**
-     * Un simple client est limité à ses propres commandes : on renvoie son "sub".
-     * Restaurateur, livreur et admin voient toutes les commandes : on renvoie null.
-     */
+    /** Un simple client est limité à ses propres commandes (voir OrderAccess). */
     private static String ownerIdIfClient(Jwt jwt, Authentication auth) {
-        boolean staff = auth.getAuthorities().stream().anyMatch(a -> switch (a.getAuthority()) {
-            case "ROLE_ADMIN", "ROLE_RESTAURANT_OWNER", "ROLE_COURIER" -> true;
-            default -> false;
-        });
-        return staff ? null : jwt.getSubject();
+        return OrderAccess.ownerIdIfClient(jwt, auth);
     }
 }

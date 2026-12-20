@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CreateOrderRequest, Order, OrderStatus } from './models';
+import { CreateOrderRequest, Order, OrderStatus, StatusHistory } from './models';
 
 /**
  * order-service (port 8082) — VRAI service, déjà terminé (Mohamed Malek Tebbini).
@@ -35,6 +35,11 @@ export class OrderApi {
 
   updateStatus(id: number, status: OrderStatus): Observable<Order> {
     return this.http.patch<Order>(`${this.url}/${id}/status`, { status });
+  }
+
+  /** Historique des statuts (qui, quand) pour la timeline du suivi. */
+  history(id: number): Observable<StatusHistory[]> {
+    return this.http.get<StatusHistory[]>(`${this.url}/${id}/history`);
   }
 
   cancel(id: number): Observable<Order> {

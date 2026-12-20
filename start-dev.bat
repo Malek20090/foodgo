@@ -16,6 +16,9 @@ docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -
 echo [1/6] RabbitMQ (Docker)...
 docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 
+echo [1b] Zipkin (Docker, port 9411 : tracing distribue)...
+docker start foodgo-zipkin >nul 2>&1 || docker run -d --name foodgo-zipkin -p 9411:9411 openzipkin/zipkin
+
 echo [2/6] Eureka Server (8761)...
 start "Eureka 8761" cmd /k "cd /d %ROOT%\eureka-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
@@ -39,5 +42,6 @@ echo Tout est lance. Attendre ~1 minute puis ouvrir :
 echo   Eureka   : http://localhost:8761
 echo   Swagger  : http://localhost:8082/swagger-ui.html  et  http://localhost:8084/swagger-ui.html
 echo   RabbitMQ : http://localhost:15672  (guest / guest)
+echo   Zipkin   : http://localhost:9411  (traces)
 echo   Keycloak : http://localhost:8180  (admin / admin)
 pause
