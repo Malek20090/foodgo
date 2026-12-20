@@ -17,12 +17,24 @@ import java.util.Map;
 @Profile("mock")
 public class MockRestaurantClient implements RestaurantClient {
 
-    private static final Map<Long, DishDto> DISHES = Map.of(
-            10L, new DishDto(10L, 1L, "Pizza Margherita", new BigDecimal("15.50"), true),
-            11L, new DishDto(11L, 1L, "Coca", new BigDecimal("3.00"), true),
-            12L, new DishDto(12L, 1L, "Lablabi", new BigDecimal("6.00"), false),
-            20L, new DishDto(20L, 2L, "Burger", new BigDecimal("18.00"), true)
+    /** Mêmes plats (ids, prix) que les données de test du front et de restaurant-service. */
+    private static final Map<Long, DishDto> DISHES = Map.ofEntries(
+            dish(10, 1, "Pizza Margherita", "15.50", true),
+            dish(11, 1, "Coca-Cola 33 cl", "3.00", true),
+            dish(12, 1, "Pizza Végétarienne", "16.00", false),
+            dish(13, 1, "Pizza Neptune", "17.50", true),
+            dish(14, 1, "Pizza 4 fromages", "19.00", true),
+            dish(20, 2, "Smash Burger", "18.00", true),
+            dish(21, 2, "Frites maison", "5.00", true),
+            dish(30, 3, "Lablabi complet", "6.50", true),
+            dish(31, 3, "Kafteji", "7.00", true),
+            dish(40, 4, "Bowl poulet grillé", "16.00", true),
+            dish(41, 4, "Jus detox", "6.00", true)
     );
+
+    private static Map.Entry<Long, DishDto> dish(long id, long restaurantId, String name, String price, boolean available) {
+        return Map.entry(id, new DishDto(id, restaurantId, name, new BigDecimal(price), available));
+    }
 
     @Override
     public List<DishDto> getDishesByIds(List<Long> ids) {
