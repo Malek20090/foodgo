@@ -1,0 +1,130 @@
+{
+  "realm": "foodgo",
+  "enabled": true,
+  "displayName": "FoodGo",
+  "displayNameHtml": "<span class=\"fg-logo\"><span class=\"fg-dot\"></span>foodgo</span><span class=\"fg-tagline\">Ton plat, ta vibe.</span>",
+  "loginTheme": "foodgo",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr"
+  ],
+  "defaultLocale": "fr",
+  "accessTokenLifespan": 1800,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT",
+        "description": "Client qui commande"
+      },
+      {
+        "name": "RESTAURANT_OWNER",
+        "description": "Restaurateur"
+      },
+      {
+        "name": "COURIER",
+        "description": "Livreur"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrateur de la plateforme"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "foodgo-frontend",
+      "name": "FoodGo Angular + Swagger",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:8080/*",
+        "http://localhost:8082/swagger-ui/oauth2-redirect.html"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:8080",
+        "http://localhost:8082"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Client",
+      "lastName": "Test",
+      "email": "client1@foodgo.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "resto1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Resto",
+      "lastName": "Test",
+      "email": "resto1@foodgo.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "resto1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "RESTAURANT_OWNER"
+      ]
+    },
+    {
+      "username": "livreur1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Livreur",
+      "lastName": "Test",
+      "email": "livreur1@foodgo.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "livreur1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COURIER"
+      ]
+    },
+    {
+      "username": "admin1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test",
+      "email": "admin1@foodgo.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin1",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    }
+  ]
+}

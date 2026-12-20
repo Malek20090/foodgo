@@ -22,3 +22,6 @@ Thumbs.db
 
 # Env
 .env
+
+# Réglages locaux de chaque membre (chemin du JDK…)
+start-dev.local.bat
