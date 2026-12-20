@@ -6,6 +6,7 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -22,6 +23,7 @@ import java.util.Map;
  * Les rôles viennent de realm_access.roles (CLIENT, RESTAURANT_OWNER, COURIER, ADMIN).
  */
 @Configuration
+@EnableWebSecurity // nécessaire aussi pour les tests @WebMvcTest (qui ne chargent pas toute la sécurité)
 public class SecurityConfig {
 
     @Bean

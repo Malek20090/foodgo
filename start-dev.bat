@@ -9,8 +9,9 @@ java -version 2>&1 | findstr /C:"version \"17" >nul || echo [ATTENTION] Java 17 
 docker info >nul 2>&1 || (echo [ERREUR] Docker ne repond pas : lance Docker Desktop puis relance ce script. & pause & exit /b 1)
 set ROOT=%~dp0Backend
 
+REM Theme de connexion FoodGo : infra\keycloak-theme (si le conteneur existait deja sans le theme : docker rm -f foodgo-keycloak)
 echo [0/4] Keycloak (Docker, port 8180)...
-docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" -v "%~dp0infra\keycloak-theme\foodgo:/opt/keycloak/themes/foodgo" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
 
 echo [1/4] RabbitMQ (Docker)...
 docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
