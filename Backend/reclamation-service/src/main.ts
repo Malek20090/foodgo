@@ -2,10 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { registerWithEureka } from './eureka.js';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
+    // Valide automatiquement les DTO (erreur 400 si les données sont mauvaises)
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   // Toutes les routes commencent par /api/reclamations
   app.setGlobalPrefix('api/reclamations');
 

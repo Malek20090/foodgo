@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppController } from './app.controller.js';
 import { ReclamationModule } from './reclamation/reclamation.module.js';
 
 @Module({
@@ -18,7 +17,6 @@ import { ReclamationModule } from './reclamation/reclamation.module.js';
       synchronize: true, // crée les tables automatiquement (en dev seulement)
     }),
   ],
-  controllers: [AppController],
-  providers: [],
+  // Le "ping" est maintenant dans ReclamationController
 })
 export class AppModule {}
