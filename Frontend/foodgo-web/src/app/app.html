@@ -1,16 +1,70 @@
-<header class="top">
-  <a routerLink="/" class="logo">Food<b>Go</b></a>
-  <nav class="nav">
-    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
-  </nav>
-  <span class="sp"></span>
-  @if (auth.loggedIn()) {
-    <span class="user">{{ auth.username() }}</span>
-    <button class="btn ghost" (click)="auth.logout()">Déconnexion</button>
-  } @else {
-    <button class="btn" (click)="auth.login()">Connexion</button>
+<div class="shell" [class.admin-zone]="auth.mainRole() === 'ADMIN'">
+  <header class="top">
+    <div class="bar">
+      <a [routerLink]="auth.homeFor(auth.mainRole())" class="logo" aria-label="FoodGo, accueil">
+        <span class="dot" aria-hidden="true"><span></span></span>foodgo
+        @if (badge()) { <span class="badge peach">{{ badge() }}</span> }
+      </a>
+
+      <nav class="nav" aria-label="Navigation principale">
+        @for (l of links(); track l.path) {
+          <a [routerLink]="l.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: !!l.exact }">{{ l.label }}</a>
+        }
+      </nav>
+
+      <div class="actions">
+        @if (auth.mainRole() !== 'ADMIN') {
+          <button class="icon-btn" type="button" (click)="theme.toggle()"
+                  [attr.aria-label]="theme.dark() ? 'Passer en mode clair' : 'Passer en mode sombre'">
+            <app-icon [name]="theme.dark() ? 'sun' : 'moon'" [size]="18" />
+          </button>
+        }
+
+        @if (auth.loggedIn()) {
+          <div class="notif">
+            <button class="icon-btn" type="button" (click)="toggleNotifs()" [attr.aria-expanded]="notifOpen()"
+                    [attr.aria-label]="'Notifications, ' + unread() + ' non lues'">
+              <app-icon name="bell" [size]="18" />
+              @if (unread() > 0) { <span class="count">{{ unread() }}</span> }
+            </button>
+            @if (notifOpen()) {
+              <div class="panel card fade-in" role="dialog" aria-label="Notifications">
+                <div class="spread"><strong class="display">Notifications</strong>
+                  <button class="btn sm ghost" type="button" (click)="readAll()">Tout lire</button></div>
+                @for (n of notifs(); track n.id) {
+                  <div class="n" [class.unread]="!n.read"><strong>{{ n.title }}</strong><span class="muted small">{{ n.body }}</span></div>
+                } @empty { <p class="muted">Rien de neuf.</p> }
+              </div>
+            }
+          </div>
+        }
+
+        @if (!auth.mainRole() || auth.mainRole() === 'CLIENT') {
+          <a routerLink="/panier" class="cart-btn" [class.bumpA]="cart.bump() % 2 === 1" [class.bumpB]="cart.bump() > 0 && cart.bump() % 2 === 0"
+             [attr.aria-label]="'Panier, ' + cart.count() + ' articles'">
+            <app-icon name="cart" [size]="18" />{{ cart.count() }}
+          </a>
+        }
+
+        @if (auth.loggedIn()) {
+          <span class="avatar" [title]="auth.username()">{{ auth.initials() }}</span>
+          <button class="icon-btn" type="button" (click)="auth.logout()" aria-label="Déconnexion"><app-icon name="logout" [size]="18" /></button>
+        } @else {
+          <button class="btn" type="button" (click)="auth.login()">Connexion</button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast pop-in" [class.error]="t.kind === 'error'" [class.info]="t.kind === 'info'" role="status">
+      <app-icon [name]="t.kind === 'error' ? 'x' : 'check'" [stroke]="3" [size]="18" />{{ t.text }}
+    </div>
   }
-</header>
-<main class="page">
-  <router-outlet />
-</main>
+</div>
