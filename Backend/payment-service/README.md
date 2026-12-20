@@ -1,37 +1,31 @@
-# MS7 – payment-service (commun)
+# MS4 – payment-service (commun)
 
-**Responsable :** Groupe · **Port :** 8084 · **Base :** MySQL 8 (`foodgo_payment`)
+**Port :** 8084 · **Base :** H2 en dev (MySQL 8 `foodgo_payment` avec le profil `mysql`)
 
-Paiements (carte simulée / à la livraison) et remboursements.
+Paiement simulé des commandes (carte ou espèces) et remboursements.
 
-## Entités
-`Payment`, `Refund`, enums `PaymentMethod`, `PaymentStatus`
-
-## Endpoints (via la Gateway `http://localhost:8080`)
+## Endpoints
 | Méthode | Endpoint | Rôle | Description |
 |---|---|---|---|
-| POST | `/api/payments` | CLIENT | Payer une commande |
-| GET | `/api/payments/{id}` | CLIENT, ADMIN | Détail |
-| GET | `/api/payments/order/{orderId}` | CLIENT, ADMIN | Paiement d'une commande |
-| GET | `/api/payments/me` | CLIENT | Historique |
+| POST | `/api/payments` | CLIENT | Payer une commande : `{ "orderId": 1, "method": "CARD" }` |
+| GET | `/api/payments/me` | CLIENT | Mes paiements |
+| GET | `/api/payments/{id}` | CLIENT (les siens), ADMIN | Détail |
+| GET | `/api/payments/order/{orderId}` | CLIENT (les siens), ADMIN | Paiements d'une commande |
+| GET | `/api/payments` | ADMIN | Tous les paiements |
 | POST | `/api/payments/{id}/refund` | ADMIN | Rembourser |
 
 Swagger : `http://localhost:8084/swagger-ui.html`
 
-## Communication
-- **Synchrone :** Appelle order-service via OpenFeign (`/api/orders/{id}/summary`).
-- **Asynchrone :** Publie `payment.completed`, `payment.failed`.
+## Règles
+- Le montant n'est jamais envoyé par le client : il est lu dans order-service (`GET /api/orders/{id}/summary`, OpenFeign + circuit breaker, token du client transmis).
+- On ne paie que sa propre commande (403 sinon), au statut `CREATED`, et une seule fois (409 sinon).
+- Paiement simulé : une carte au-dessus de 500 DT est refusée (`FAILED`), pour pouvoir tester `payment.failed`.
 
-## Structure prévue
-```
-payment-service/
-├── src/main/java/tn/esprit/foodgo/payment/
-│   ├── controller/   ├── service/   ├── repository/
-│   ├── entity/       ├── dto/       ├── mapper/
-│   ├── client/       (OpenFeign)    └── messaging/ (RabbitMQ)
-├── src/main/resources/application.yml   (nom + import Config Server)
-├── Dockerfile
-└── pom.xml
-```
+## Événements publiés (exchange `foodgo.events`)
+| Routing key | Quand | Qui écoute |
+|---|---|---|
+| `payment.completed` | paiement accepté | order-service (→ PAID), delivery-service, notification-service |
+| `payment.failed` | carte refusée | notification-service |
+| `payment.refunded` | remboursement admin | notification-service |
 
-> Le code sera ajouté après la validation de la conception (séance 4).
+JSON : `{ "eventId", "type", "paymentId", "orderId", "clientId", "amount", "method", "occurredAt" }`

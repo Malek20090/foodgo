@@ -5,10 +5,11 @@ import { Payment, PaymentMethod } from './models';
 import { mock } from './mock';
 
 /**
- * payment-service (port 8084) — travail de groupe.
- * ➜ Quand le service tourne : passe USE_MOCK à false.
+ * payment-service (port 8084) — travail de groupe, déjà branché.
+ * Le montant est lu par le service dans order-service : on n'envoie que la commande et le moyen de paiement.
+ * ➜ Remettre USE_MOCK à true pour tester le front sans payment-service.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 @Injectable({ providedIn: 'root' })
 export class PaymentApi {

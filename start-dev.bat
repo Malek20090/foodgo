@@ -10,27 +10,31 @@ docker info >nul 2>&1 || (echo [ERREUR] Docker ne repond pas : lance Docker Desk
 set ROOT=%~dp0Backend
 
 REM Theme de connexion FoodGo : infra\keycloak-theme (si le conteneur existait deja sans le theme : docker rm -f foodgo-keycloak)
-echo [0/4] Keycloak (Docker, port 8180)...
+echo [0/5] Keycloak (Docker, port 8180)...
 docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" -v "%~dp0infra\keycloak-theme\foodgo:/opt/keycloak/themes/foodgo" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
 
-echo [1/4] RabbitMQ (Docker)...
+echo [1/5] RabbitMQ (Docker)...
 docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 
-echo [2/4] Eureka Server (8761)...
+echo [2/5] Eureka Server (8761)...
 start "Eureka 8761" cmd /k "cd /d %ROOT%\eureka-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
 
-echo [3/4] Config Server (8888)...
+echo [3/5] Config Server (8888)...
 start "Config 8888" cmd /k "cd /d %ROOT%\config-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
 
-echo [4/4] order-service (8082, profil mock)...
+echo [4/5] order-service (8082, profil mock)...
 start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mock"
+timeout /t 15 /nobreak >nul
+
+echo [5/5] payment-service (8084)...
+start "payment-service 8084" cmd /k "cd /d %ROOT%\payment-service && mvnw.cmd spring-boot:run"
 
 echo.
 echo Tout est lance. Attendre ~1 minute puis ouvrir :
 echo   Eureka   : http://localhost:8761
-echo   Swagger  : http://localhost:8082/swagger-ui.html
+echo   Swagger  : http://localhost:8082/swagger-ui.html  et  http://localhost:8084/swagger-ui.html
 echo   RabbitMQ : http://localhost:15672  (guest / guest)
 echo   Keycloak : http://localhost:8180  (admin / admin)
 pause

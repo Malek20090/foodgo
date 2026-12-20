@@ -143,8 +143,14 @@ export class CartPage {
       .pipe(switchMap((order) => this.paymentApi.pay(order.id, total, this.method())))
       .subscribe({
         next: (payment) => {
-          this.paid.set(true);
           this.cart.clear();
+          if (payment.status === 'FAILED') {
+            // la commande existe mais reste « à payer » : on l'affiche dans le suivi
+            this.toast.show(`Paiement refusé : ${payment.failureReason ?? 'carte refusée'}`, 'error', 4000);
+            this.router.navigate(['/commandes', payment.orderId]);
+            return;
+          }
+          this.paid.set(true);
           setTimeout(() => this.router.navigate(['/commandes', payment.orderId]), 1800);
         },
         error: (e: HttpErrorResponse) => {
