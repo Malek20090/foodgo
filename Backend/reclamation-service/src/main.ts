@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
+import { registerWithEureka } from './eureka.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,6 +20,10 @@ async function bootstrap() {
 
   const port = Number(process.env.PORT ?? 8088);
   await app.listen(port);
+
+  // Inscrit le service dans Eureka
+  registerWithEureka(port);
+
   console.log(`reclamation-service démarré sur http://localhost:${port}/api/reclamations`);
   console.log(`Swagger : http://localhost:${port}/swagger-ui`);
 }
