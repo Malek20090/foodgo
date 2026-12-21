@@ -1,0 +1,16 @@
+# Ce qui n'est pas envoyé à Docker pendant le build (plus rapide, image plus petite)
+node_modules
+dist
+coverage
+test
+scripts
+*.log
+*.tsbuildinfo
+.env
+.env.*
+.git
+.vscode
+.idea
+README.md
+Dockerfile
+.dockerignore

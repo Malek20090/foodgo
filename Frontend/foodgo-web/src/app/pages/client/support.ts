@@ -1,9 +1,10 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReclamationApi } from '../../api/reclamation.api';
 import { OrderApi } from '../../api/order.api';
 import { Order, Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
+import { ReclamationChatService } from '../../core/reclamation-chat.service';
 import { hhmm } from '../../core/format';
 import { IconComponent } from '../../shared/icon';
 
@@ -66,12 +67,17 @@ const QUICK = ['Commande en retard', 'Plat manquant', 'Mauvais plat'];
               }
               @if (typing()) { <div class="msg typing"><i></i><i></i><i></i></div> }
             </div>
-            <div class="row">
-              @for (q of quick; track q) { <button class="chip" type="button" (click)="send(q)">{{ q }}</button> }
-            </div>
+            @if (isClosed(r)) {
+              <p class="closed small">Réclamation {{ st[r.status].label.toLowerCase() }} : la conversation est terminée. Ouvre une nouvelle réclamation si besoin.</p>
+            } @else {
+              <div class="row">
+                @for (q of quick; track q) { <button class="chip" type="button" (click)="send(q)">{{ q }}</button> }
+              </div>
+            }
             <form class="composer" (ngSubmit)="send(text)">
-              <input class="input grow" [(ngModel)]="text" name="text" placeholder="Écris ton message…" autocomplete="off" />
-              <button class="btn" type="submit" [disabled]="!text.trim()" aria-label="Envoyer"><app-icon name="send" [size]="18" /></button>
+              <input class="input grow" [(ngModel)]="text" name="text" autocomplete="off" [disabled]="isClosed(r)"
+                     [placeholder]="isClosed(r) ? 'Chat fermé' : 'Écris ton message…'" />
+              <button class="btn" type="submit" [disabled]="isClosed(r) || !text.trim()" aria-label="Envoyer"><app-icon name="send" [size]="18" /></button>
             </form>
           } @else {
             <div class="empty"><span class="big"><app-icon name="chat" [size]="40" /></span><h3>Choisis une réclamation</h3><p class="muted">ou ouvre-en une nouvelle à gauche.</p></div>
@@ -96,6 +102,8 @@ const QUICK = ['Commande en retard', 'Plat manquant', 'Mauvais plat'];
     .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
     @keyframes blink { from { opacity: .2; } }
     .composer { display: flex; gap: 10px; }
+    .closed { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); color: var(--sub); }
+    .composer input:disabled { opacity: .55; cursor: not-allowed; }
     .big { width: 80px; height: 80px; border-radius: 50%; background: var(--peach); color: var(--primary); display: flex; align-items: center; justify-content: center; }
   `,
 })
@@ -103,6 +111,7 @@ export class Support {
   private readonly api = inject(ReclamationApi);
   private readonly orderApi = inject(OrderApi);
   private readonly toast = inject(ToastService);
+  private readonly chat = inject(ReclamationChatService);
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   protected readonly hhmm = hhmm;
   protected readonly st = RECLAMATION_STATUS;
@@ -122,6 +131,27 @@ export class Support {
   constructor() {
     this.api.mine().subscribe((l) => { this.list.set(l); this.selectedId.set(l[0]?.id ?? null); });
     this.orderApi.mine().subscribe({ next: (o) => this.orders.set([...o].reverse()), error: () => this.orders.set([]) });
+
+    // Temps réel : réponses du support et changements de statut de la réclamation ouverte
+    effect((onCleanup) => {
+      const id = this.selectedId();
+      if (id === null) return;
+      const sub = this.chat.watch(id).subscribe((e) => {
+        if (e.kind === 'status') {
+          this.list.update((l) => l.map((r) => (r.id === id ? { ...r, status: e.status } : r)));
+        } else if (e.message.from === 'SUPPORT') {
+          // nos propres messages (CLIENT) sont déjà affichés
+          this.typing.set(false);
+          this.push(id, e.message);
+        }
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+  }
+
+  /** Résolue ou rejetée : reclamation-service refuse les nouveaux messages (409) */
+  protected isClosed(r: Reclamation): boolean {
+    return r.status === 'RESOLUE' || r.status === 'REJETEE';
   }
 
   protected create(): void {
@@ -138,12 +168,13 @@ export class Support {
 
   protected send(text: string): void {
     const r = this.selected();
-    if (!r || !text.trim()) return;
+    if (!r || !text.trim() || this.isClosed(r)) return;
     this.push(r.id, { from: 'CLIENT', text: text.trim(), at: new Date().toISOString() });
     this.text = '';
     this.typing.set(true);
     this.api.send(r.id, text.trim()).subscribe({
       // Le vrai service renvoie le message du client (déjà affiché) ; le mock renvoie une réponse du support.
+      // Le vrai service renvoie notre message (déjà affiché) ; la réponse du support arrive par le chat temps réel.
       next: (m) => { this.typing.set(false); if (m.from === 'SUPPORT') this.push(r.id, m); },
       error: (e) => { this.typing.set(false); this.toast.show(e.error?.message ?? 'Message non envoyé', 'error'); },
     });

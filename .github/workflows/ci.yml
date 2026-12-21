@@ -1,0 +1,67 @@
+# Intégration continue FoodGo : à chaque pull request (et chaque push sur develop / main),
+# GitHub lance les tests des services et le build du front. Résultat : ✅ ou ❌ sur la PR.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  backend:
+    name: Tests ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # un service en échec n'arrête pas les autres
+      matrix:
+        service: [order-service, payment-service]
+    defaults:
+      run:
+        working-directory: Backend/${{ matrix.service }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: Backend/${{ matrix.service }}/pom.xml
+
+      - name: Lancer les tests (JUnit + Mockito + MockMvc)
+        run: |
+          chmod +x mvnw
+          ./mvnw -B test
+
+      - name: Garder le rapport des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests-${{ matrix.service }}
+          path: Backend/${{ matrix.service }}/target/surefire-reports
+
+  frontend:
+    name: Build du front Angular
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend/foodgo-web
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Frontend/foodgo-web/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Compiler le front (production)
+        run: npx ng build
