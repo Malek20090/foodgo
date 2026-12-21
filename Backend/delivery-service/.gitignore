@@ -1,0 +1,3 @@
+venv/
+delivery.db
+__pycache__/
