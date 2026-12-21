@@ -111,6 +111,16 @@ services:
     depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin]
     restart: on-failure
 
+  restaurant-service:
+    build: ./Backend/restaurant-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: restaurant-service
+    ports:
+      - "8081:8081"
+    depends_on: [eureka-server, config-server, keycloak]
+    restart: on-failure
+
   reclamation-service:
     build: ./Backend/reclamation-service
     environment:
