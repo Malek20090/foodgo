@@ -141,6 +141,17 @@ services:
       eureka-server: { condition: service_started }
     restart: on-failure
 
+  # ---------- API Gateway ----------
+  api-gateway:
+    build: ./Backend/api-gateway
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on: [eureka-server, config-server, keycloak]
+    restart: on-failure
+
   # ---------- Front Angular (nginx) ----------
   frontend:
     build: ./Frontend/foodgo-web
