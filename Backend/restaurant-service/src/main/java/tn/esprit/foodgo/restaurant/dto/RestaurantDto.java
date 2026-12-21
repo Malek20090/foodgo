@@ -22,7 +22,8 @@ public record RestaurantDto(
         String address,
         String status,
         Double averageRating,
-        Integer reviewCount
+        Integer reviewCount,
+        String ownerUsername   // utilisé par order-service pour vérifier le propriétaire
 ) {
     public static RestaurantDto from(Restaurant r) {
         return new RestaurantDto(
@@ -42,7 +43,8 @@ public record RestaurantDto(
                 r.getAddress(),
                 r.getStatus() != null ? r.getStatus().name() : null,
                 r.getAverageRating(),
-                r.getReviewCount()
+                r.getReviewCount(),
+                r.getOwnerUsername()
         );
     }
 }

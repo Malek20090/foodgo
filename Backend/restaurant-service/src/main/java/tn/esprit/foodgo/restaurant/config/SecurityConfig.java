@@ -39,6 +39,8 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
                                 "/actuator/health/**", "/actuator/info", "/h2-console/**").permitAll()
                         // Lecture publique : restaurants, menus, et batch (appelé par order-service)
+                        // Restaurateur : son propre restaurant (avant la règle publique GET)
+                        .requestMatchers(HttpMethod.GET, "/api/restaurants/mine").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/restaurants/**", "/api/dishes/**").permitAll()
                         // Admin : valider / suspendre un restaurant
                         .requestMatchers(HttpMethod.PATCH, "/api/restaurants/*/status").hasRole("ADMIN")

@@ -44,6 +44,11 @@ public class DataInitializer implements CommandLineRunner {
         Restaurant r4 = restaurantRepo.save(resto("Green Bowl", "Menzah", "30-40 min", 2.0, "bowl", "#2B2D42",
                 List.of("Healthy"), healthy));
 
+        // Propriétaires (login Keycloak) : resto1 gère Pizza Napoli, resto2 gère Burger Lab
+        r1.setOwnerUsername("resto1");
+        r2.setOwnerUsername("resto2");
+        restaurantRepo.saveAll(List.of(r1, r2));
+
         dishRepo.save(new Dish(10L, "Pizza Margherita", "Tomate, mozzarella, basilic frais", 15.5, true, "Pizzas", "pizza", r1));
         dishRepo.save(new Dish(11L, "Coca-Cola 33 cl", "Bien frais", 3.0, true, "Boissons", "drink", r1));
         dishRepo.save(new Dish(12L, "Pizza Végétarienne", "Indisponible pour le moment", 16.0, false, "Pizzas", "pizza", r1));

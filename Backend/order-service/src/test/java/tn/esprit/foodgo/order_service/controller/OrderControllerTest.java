@@ -23,6 +23,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -51,6 +52,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private OrderService orderService;
+
+    @MockitoBean
+    private RestaurantOwnership restaurantOwnership;
 
     /** Un utilisateur connecté avec un rôle Keycloak (sub = identifiant de l'utilisateur). */
     private static RequestPostProcessor user(String sub, String role) {
@@ -139,5 +143,16 @@ class OrderControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{ \"status\": \"ACCEPTED\" }"))
                 .andExpect(status().isForbidden());
         verify(orderService, never()).updateStatus(any(), any());
+    }
+
+    @Test
+    @DisplayName("GET /api/orders/restaurant/{id} par le restaurateur d'un AUTRE restaurant → 403")
+    void byRestaurant_notOwner_403() throws Exception {
+        doThrow(new AccessDeniedException("pas votre restaurant"))
+                .when(restaurantOwnership).check(eq(2L), any());
+
+        mvc.perform(get("/api/orders/restaurant/2").with(user("resto-1", "RESTAURANT_OWNER")))
+                .andExpect(status().isForbidden());
+        verify(orderService, never()).getByRestaurant(any());
     }
 }

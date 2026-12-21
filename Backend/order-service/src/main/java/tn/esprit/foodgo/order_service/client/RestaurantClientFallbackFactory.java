@@ -12,9 +12,18 @@ public class RestaurantClientFallbackFactory implements FallbackFactory<Restaura
 
     @Override
     public RestaurantClient create(Throwable cause) {
-        return ids -> {
-            log.warn("restaurant-service indisponible ({}), commande refusée", cause.toString());
-            throw new RestaurantServiceUnavailableException();
+        return new RestaurantClient() {
+            @Override
+            public java.util.List<DishDto> getDishesByIds(java.util.List<Long> ids) {
+                log.warn("restaurant-service indisponible ({}), commande refusée", cause.toString());
+                throw new RestaurantServiceUnavailableException();
+            }
+
+            @Override
+            public RestaurantInfo getRestaurant(Long id) {
+                log.warn("restaurant-service indisponible ({}), propriétaire non vérifiable", cause.toString());
+                throw new RestaurantServiceUnavailableException();
+            }
         };
     }
 }

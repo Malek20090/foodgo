@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MY_RESTAURANT_ID, RestaurantApi } from '../../api/restaurant.api';
+import { RestaurantApi } from '../../api/restaurant.api';
 import { Dish, FoodArt } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
 import { dt } from '../../core/format';
@@ -79,10 +79,15 @@ export class Dishes {
   protected readonly shown = computed(() => this.dishes().filter((d) => this.category() === 'Tout' || d.category === this.category()));
   protected readonly available = computed(() => this.dishes().filter((d) => d.available).length);
 
+  private restaurantId = 0;
   protected draft = this.emptyDraft();
 
   constructor() {
-    this.api.dishes(MY_RESTAURANT_ID).subscribe((d) => this.dishes.set(d));
+    // le restaurant du restaurateur connecté (GET /api/restaurants/mine), puis son menu
+    this.api.myRestaurantId().subscribe((id) => {
+      this.restaurantId = id;
+      this.api.dishes(id).subscribe((d) => this.dishes.set(d));
+    });
   }
 
   protected toggle(d: Dish): void {
@@ -98,7 +103,7 @@ export class Dishes {
   }
 
   protected add(): void {
-    this.api.addDish({ ...this.draft, name: this.draft.name.trim(), price: Number(this.draft.price), restaurantId: MY_RESTAURANT_ID, available: true })
+    this.api.addDish({ ...this.draft, name: this.draft.name.trim(), price: Number(this.draft.price), restaurantId: this.restaurantId, available: true })
       .subscribe((d) => {
         this.dishes.update((l) => [...l, d]);
         this.toast.show(`${d.name} ajouté au menu`);

@@ -37,6 +37,7 @@ public class Restaurant {
     private List<String> tags = new ArrayList<>();   // Pressé, Pas cher, Healthy, Entre amis
 
     private String ownerId;        // sub du token Keycloak du restaurateur
+    private String ownerUsername;  // login Keycloak du restaurateur (preferred_username), ex : resto1
 
     @Enumerated(EnumType.STRING)
     private Status status;
