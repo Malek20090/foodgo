@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.foodgo.restaurant.config.OwnerCheck;
 import tn.esprit.foodgo.restaurant.dto.DishBatchDto;
 import tn.esprit.foodgo.restaurant.dto.DishDto;
 import tn.esprit.foodgo.restaurant.dto.DishRequest;
@@ -42,6 +43,7 @@ public class DishController {
     public DishDto create(@PathVariable Long restaurantId, @Valid @RequestBody DishRequest req) {
         Restaurant r = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurant introuvable : " + restaurantId));
+        OwnerCheck.assertOwner(r);
         Dish d = new Dish();
         d.setId(nextId());
         d.setRestaurant(r);
@@ -53,6 +55,7 @@ public class DishController {
     @PutMapping("/dishes/{id}")
     public DishDto update(@PathVariable Long id, @Valid @RequestBody DishRequest req) {
         Dish d = findOr404(id);
+        OwnerCheck.assertOwner(d.getRestaurant());
         apply(d, req);
         return DishDto.from(dishRepository.save(d));
     }
@@ -65,6 +68,7 @@ public class DishController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Champ 'available' obligatoire");
         }
         Dish d = findOr404(id);
+        OwnerCheck.assertOwner(d.getRestaurant());
         d.setAvailable(available);
         return DishDto.from(dishRepository.save(d));
     }

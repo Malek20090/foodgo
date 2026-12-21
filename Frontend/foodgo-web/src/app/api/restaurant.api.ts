@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, filter, map, shareReplay } from 'rxjs';
 import { Dish, Restaurant } from './models';
 import { mock } from './mock';
 
@@ -10,8 +10,8 @@ import { mock } from './mock';
  */
 const USE_MOCK = false;
 
-/** Restaurant du compte de test resto1 (en attendant un champ « ownerId » dans restaurant-service). */
-export const MY_RESTAURANT_ID = 1;
+/** Mode mock : le restaurateur de test (resto1) gère Pizza Napoli. */
+const MOCK_MY_RESTAURANT_ID = 1;
 
 /** Mêmes ids et prix que le profil « mock » d'order-service, pour que les commandes passent. */
 const RESTAURANTS: Restaurant[] = [
@@ -62,6 +62,23 @@ export class RestaurantApi {
       return mock(d);
     }
     return this.http.patch<Dish>(`/api/dishes/${dishId}/availability`, { available });
+  }
+
+  /** Restaurateur : le(s) restaurant(s) du compte connecté (ownerUsername dans restaurant-service). */
+  mine(): Observable<Restaurant[]> {
+    return USE_MOCK
+      ? mock(RESTAURANTS.filter((r) => r.id === MOCK_MY_RESTAURANT_ID))
+      : this.http.get<Restaurant[]>('/api/restaurants/mine');
+  }
+
+  /** Id du restaurant du restaurateur connecté (le premier s'il en gère plusieurs). */
+  private myId$?: Observable<number>;
+  myRestaurantId(): Observable<number> {
+    return (this.myId$ ??= this.mine().pipe(
+      map((rs) => rs[0]?.id),
+      filter((id): id is number => id != null),
+      shareReplay(1),
+    ));
   }
 
   /** Nom d'un restaurant à partir de son id (pour les écrans qui ne reçoivent que restaurantId). */

@@ -91,6 +91,24 @@
       ]
     },
     {
+      "username": "resto2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Resto",
+      "lastName": "Deux",
+      "email": "resto2@foodgo.tn",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "resto2",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "RESTAURANT_OWNER"
+      ]
+    },
+    {
       "username": "livreur1",
       "enabled": true,
       "emailVerified": true,

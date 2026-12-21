@@ -1,6 +1,7 @@
+import { switchMap } from 'rxjs';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MY_RESTAURANT_ID, RestaurantApi } from '../../api/restaurant.api';
+import { RestaurantApi } from '../../api/restaurant.api';
 import { Restaurant } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
 import { dt } from '../../core/format';
@@ -87,7 +88,7 @@ export class RestoProfile {
   protected readonly saving = signal(false);
 
   constructor() {
-    this.api.get(MY_RESTAURANT_ID).subscribe((r) => this.r.set(r && { hours: '11h – 23h', phone: '71 000 000', description: '', ...r }));
+    this.api.myRestaurantId().pipe(switchMap((id) => this.api.get(id))).subscribe((r) => this.r.set(r && { hours: '11h – 23h', phone: '71 000 000', description: '', ...r }));
   }
 
   protected patch(change: Partial<Restaurant>): void {

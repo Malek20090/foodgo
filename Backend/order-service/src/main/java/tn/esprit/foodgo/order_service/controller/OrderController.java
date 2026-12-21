@@ -21,6 +21,7 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final RestaurantOwnership restaurantOwnership;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -51,12 +52,15 @@ public class OrderController {
     }
 
     @GetMapping("/restaurant/{restaurantId}")
-    public List<OrderResponse> getByRestaurant(@PathVariable Long restaurantId) {
+    public List<OrderResponse> getByRestaurant(@PathVariable Long restaurantId, Authentication auth) {
+        restaurantOwnership.check(restaurantId, auth);
         return orderService.getByRestaurant(restaurantId);
     }
 
     @PatchMapping("/{id}/status")
-    public OrderResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateStatusRequest request) {
+    public OrderResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateStatusRequest request,
+                                      Authentication auth) {
+        restaurantOwnership.check(orderService.getById(id).restaurantId(), auth);
         return orderService.updateStatus(id, request.status());
     }
 

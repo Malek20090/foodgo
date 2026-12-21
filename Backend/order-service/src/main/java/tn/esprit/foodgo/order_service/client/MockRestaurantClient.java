@@ -40,4 +40,11 @@ public class MockRestaurantClient implements RestaurantClient {
     public List<DishDto> getDishesByIds(List<Long> ids) {
         return ids.stream().filter(DISHES::containsKey).map(DISHES::get).toList();
     }
+
+    /** Mêmes propriétaires que restaurant-service : resto1 -> 1 (Pizza Napoli), resto2 -> 2 (Burger Lab). */
+    @Override
+    public RestaurantInfo getRestaurant(Long id) {
+        String owner = id == 1L ? "resto1" : id == 2L ? "resto2" : null;
+        return new RestaurantInfo(id, "Restaurant " + id, owner);
+    }
 }

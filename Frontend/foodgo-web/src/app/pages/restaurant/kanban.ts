@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, concat, last, switchMap, timer } from 'rxjs';
 import { OrderApi } from '../../api/order.api';
-import { MY_RESTAURANT_ID } from '../../api/restaurant.api';
+import { RestaurantApi } from '../../api/restaurant.api';
 import { Order, OrderStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
 import { dt } from '../../core/format';
@@ -102,6 +102,7 @@ function stepsTo(from: OrderStatus, to: ColumnId): OrderStatus[] {
 })
 export class Kanban {
   private readonly orderApi = inject(OrderApi);
+  private readonly restaurantApi = inject(RestaurantApi);
   private readonly toast = inject(ToastService);
   protected readonly dt = dt;
   protected readonly columns = COLUMNS;
@@ -126,9 +127,12 @@ export class Kanban {
 
   constructor() {
     // relecture automatique toutes les 10 secondes
-    timer(0, 10000)
+    // les commandes de MON restaurant (GET /api/restaurants/mine), relues toutes les 10 secondes
+    this.restaurantApi.myRestaurantId()
       .pipe(
-        switchMap(() => this.orderApi.byRestaurant(MY_RESTAURANT_ID).pipe(catchError(() => { this.error.set(true); return EMPTY; }))),
+        switchMap((id) => timer(0, 10000).pipe(
+          switchMap(() => this.orderApi.byRestaurant(id).pipe(catchError(() => { this.error.set(true); return EMPTY; }))),
+        )),
         takeUntilDestroyed(),
       )
       .subscribe((o) => { this.orders.set(o); this.error.set(false); });

@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.foodgo.restaurant.config.OwnerCheck;
 import tn.esprit.foodgo.restaurant.dto.DishDto;
 import tn.esprit.foodgo.restaurant.dto.RestaurantDto;
 import tn.esprit.foodgo.restaurant.dto.RestaurantRequest;
@@ -43,6 +44,16 @@ public class RestaurantController {
                 .toList();
     }
 
+    // GET /api/restaurants/mine  (RESTAURANT_OWNER) : le(s) restaurant(s) du restaurateur connecté
+    // (ADMIN : tous les restaurants actifs, pour pouvoir ouvrir l'espace resto)
+    @GetMapping("/mine")
+    public List<RestaurantDto> mine() {
+        List<Restaurant> list = OwnerCheck.isAdmin()
+                ? restaurantRepository.findByStatus(Restaurant.Status.ACTIVE)
+                : restaurantRepository.findByOwnerUsername(OwnerCheck.currentUsername());
+        return list.stream().map(RestaurantDto::from).toList();
+    }
+
     // GET /api/restaurants/{id}  (public)
     @GetMapping("/{id}")
     public RestaurantDto get(@PathVariable Long id) {
@@ -65,15 +76,17 @@ public class RestaurantController {
         Restaurant r = new Restaurant();
         apply(r, req);
         r.setStatus(Restaurant.Status.PENDING);
+        r.setOwnerUsername(OwnerCheck.currentUsername()); // le créateur devient propriétaire
         r.setAverageRating(0.0);
         r.setReviewCount(0);
         return RestaurantDto.from(restaurantRepository.save(r));
     }
 
-    // PUT /api/restaurants/{id}  (RESTAURANT_OWNER) : modifier son resto
+    // PUT /api/restaurants/{id}  (RESTAURANT_OWNER propriétaire, ou ADMIN) : modifier son resto
     @PutMapping("/{id}")
     public RestaurantDto update(@PathVariable Long id, @Valid @RequestBody RestaurantRequest req) {
         Restaurant r = findOr404(id);
+        OwnerCheck.assertOwner(r);
         apply(r, req);
         return RestaurantDto.from(restaurantRepository.save(r));
     }
