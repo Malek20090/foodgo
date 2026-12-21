@@ -7,6 +7,8 @@ import { MessageSender, ReclamationStatus } from './entities/enums.js';
 import { CreateReclamationDto } from './dto/create-reclamation.dto.js';
 import type { AuthenticatedUser } from '../common/authenticated-user.js';
 import { OrderClient } from '../order/order.client.js';
+import { ReclamationEventPublisher } from '../messaging/reclamation-event.publisher.js';
+import { ChatNotifier } from '../chat/chat.notifier.js';
 
 // Changements de statut autorisés
 const TRANSITIONS: Record<ReclamationStatus, ReclamationStatus[]> = {
@@ -22,6 +24,8 @@ export class ReclamationService {
     @InjectRepository(Reclamation) private readonly reclamations: Repository<Reclamation>,
     @InjectRepository(Message) private readonly messages: Repository<Message>,
     private readonly orders: OrderClient,
+    private readonly events: ReclamationEventPublisher,
+    private readonly chat: ChatNotifier,
   ) {}
 
   /** CLIENT : créer une réclamation sur une de ses commandes */
@@ -43,6 +47,8 @@ export class ReclamationService {
     const saved = await this.reclamations.save(
       this.reclamations.create({ orderId: dto.orderId, type: dto.type, clientId: user.sub, messages: [] }),
     );
+    // 3. Prévenir les autres services (RabbitMQ)
+    await this.events.publish('reclamation.created', saved);
     return this.toResponse(saved);
   }
 
@@ -78,8 +84,14 @@ export class ReclamationService {
     if (!TRANSITIONS[r.status].includes(status)) {
       throw new ConflictException(`Passage de ${r.status} à ${status} interdit`);
     }
+    const previous = r.status;
     r.status = status;
-    return this.toResponse(await this.reclamations.save(r));
+    const saved = await this.reclamations.save(r);
+    // Prévenir les autres services (ex. payment-service rembourse si RESOLUE)
+    await this.events.publish('reclamation.status.changed', saved, previous);
+    // Prévenir en temps réel les personnes qui ont le chat ouvert
+    this.chat.status(saved.id, saved.status);
+    return this.toResponse(saved);
   }
 
   /** Propriétaire ou ADMIN : envoyer un message dans le chat */
@@ -96,7 +108,10 @@ export class ReclamationService {
         reclamation: { id: r.id } as Reclamation,
       }),
     );
-    return { from: msg.from, text: msg.text, at: msg.at.toISOString() };
+    const response = { from: msg.from, text: msg.text, at: msg.at.toISOString() };
+    // Temps réel : le message apparaît tout de suite chez l'autre personne
+    this.chat.message({ reclamationId: r.id, ...response });
+    return response;
   }
 
   // ---------- outils internes ----------

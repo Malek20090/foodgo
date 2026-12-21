@@ -8,6 +8,6 @@
   "/api/payments": { "target": "http://localhost:8084", "secure": false, "changeOrigin": true },
   "/api/reviews": { "target": "http://localhost:8086", "secure": false, "changeOrigin": true },
   "/api/notifications": { "target": "http://localhost:8087", "secure": false, "changeOrigin": true },
-  "/api/reclamations": { "target": "http://localhost:8088", "secure": false, "changeOrigin": true },
+  "/api/reclamations": { "target": "http://localhost:8088", "secure": false, "changeOrigin": true, "ws": true },
   "/api/recrutement": { "target": "http://localhost:8089", "secure": false, "changeOrigin": true }
 }
