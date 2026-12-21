@@ -9,27 +9,50 @@ java -version 2>&1 | findstr /C:"version \"17" >nul || echo [ATTENTION] Java 17 
 docker info >nul 2>&1 || (echo [ERREUR] Docker ne repond pas : lance Docker Desktop puis relance ce script. & pause & exit /b 1)
 set ROOT=%~dp0Backend
 
-echo [0/4] Keycloak (Docker, port 8180)...
-docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+REM Theme de connexion FoodGo : infra\keycloak-theme (si le conteneur existait deja sans le theme : docker rm -f foodgo-keycloak)
+echo [0/6] Keycloak (Docker, port 8180)...
+docker start foodgo-keycloak >nul 2>&1 || docker run -d --name foodgo-keycloak -p 8180:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin -v "%~dp0infra\keycloak:/opt/keycloak/data/import" -v "%~dp0infra\keycloak-theme\foodgo:/opt/keycloak/themes/foodgo" quay.io/keycloak/keycloak:26.4 start-dev --import-realm
 
-echo [1/4] RabbitMQ (Docker)...
+echo [1/6] RabbitMQ (Docker)...
 docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 
-echo [2/4] Eureka Server (8761)...
+echo [1b] Zipkin (Docker, port 9411 : tracing distribue)...
+docker start foodgo-zipkin >nul 2>&1 || docker run -d --name foodgo-zipkin -p 9411:9411 openzipkin/zipkin
+
+echo [2/6] Eureka Server (8761)...
 start "Eureka 8761" cmd /k "cd /d %ROOT%\eureka-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
 
-echo [3/4] Config Server (8888)...
+echo [3/6] Config Server (8888)...
 start "Config 8888" cmd /k "cd /d %ROOT%\config-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
 
-echo [4/4] order-service (8082, profil mock)...
-start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mock"
+echo [3b] restaurant-service (8081)...
+start "restaurant-service 8081" cmd /k "cd /d %ROOT%\restaurant-service && mvnw.cmd spring-boot:run"
+timeout /t 15 /nobreak >nul
+
+echo [4/6] order-service (8082, plats reels via restaurant-service)...
+start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run"
+timeout /t 15 /nobreak >nul
+
+echo [5/6] payment-service (8084)...
+start "payment-service 8084" cmd /k "cd /d %ROOT%\payment-service && mvnw.cmd spring-boot:run"
+
+echo [6/6] reclamation-service (8088, NestJS - MySQL XAMPP doit tourner sur 3306)...
+start "reclamation-service 8088" cmd /k "cd /d %ROOT%\reclamation-service && (if not exist node_modules npm install) && npm run start:dev"
+
+echo [6b] recrutement-service (8089)...
+start "recrutement-service 8089" cmd /k "cd /d %ROOT%\recrutement-service && mvnw.cmd spring-boot:run"
+
+echo [7/7] API Gateway (8080) : point d'entree unique du front...
+start "api-gateway 8080" cmd /k "cd /d %ROOT%\api-gateway && mvnw.cmd spring-boot:run"
 
 echo.
 echo Tout est lance. Attendre ~1 minute puis ouvrir :
+echo   Front    : http://localhost:4200  (npm start, passe par la Gateway 8080)
 echo   Eureka   : http://localhost:8761
-echo   Swagger  : http://localhost:8082/swagger-ui.html
+echo   Swagger  : http://localhost:8081/swagger-ui.html  8082  8084  (meme chemin)
 echo   RabbitMQ : http://localhost:15672  (guest / guest)
+echo   Zipkin   : http://localhost:9411  (traces)
 echo   Keycloak : http://localhost:8180  (admin / admin)
 pause

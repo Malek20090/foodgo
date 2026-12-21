@@ -1,0 +1,164 @@
+# FoodGo - tout l'environnement en une commande (Docker Desktop doit tourner) :
+#   docker compose up -d --build        puis ouvrir http://localhost:4200
+#   docker compose ps                   état des conteneurs
+#   docker compose logs -f order-service
+#   docker compose down                 tout arrêter (ajouter -v pour vider la base MySQL)
+#
+# Avant le 1er lancement, arrêter ce que start-dev.bat a lancé (mêmes ports) :
+#   docker stop foodgo-keycloak foodgo-rabbitmq foodgo-zipkin  + fermer les fenêtres mvnw / npm
+#
+# Les tokens Keycloak sont émis pour http://localhost:8180 (le navigateur) : c'est l'issuer
+# vérifié par les services. Les clés publiques (JWKS) sont lues par le réseau Docker (keycloak:8080).
+
+x-spring: &spring
+  SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+  EUREKA_URL: http://eureka-server:8761/eureka
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+  RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/foodgo/protocol/openid-connect/certs
+  MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
+
+services:
+
+  # ---------- Infrastructure ----------
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import
+      - ./infra/keycloak-theme/foodgo:/opt/keycloak/themes/foodgo
+    ports:
+      - "8180:8080"
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # console : guest / guest
+
+  zipkin:
+    image: openzipkin/zipkin
+    ports:
+      - "9411:9411"
+
+  mysql:
+    image: mysql:8.0
+    # mysql_native_password : le driver mysql2 (NestJS) refuse caching_sha2_password sans TLS
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-foodgo}   # mot de passe local au conteneur (dev)
+      MYSQL_DATABASE: foodgo_reclamation
+    volumes:
+      - mysql-data:/var/lib/mysql
+    # pas de port publié : évite le conflit avec le MySQL / XAMPP du PC (3306)
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ---------- Spring Cloud ----------
+  eureka-server:
+    build: ./Backend/eureka-server
+    ports:
+      - "8761:8761"
+
+  config-server:
+    build: ./Backend/config-server
+    environment:
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCHLOCATIONS: file:/config-repo/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+    volumes:
+      - ./Backend/config-repo:/config-repo:ro
+    ports:
+      - "8888:8888"
+    depends_on:
+      - eureka-server
+
+  # ---------- Microservices ----------
+  order-service:
+    build: ./Backend/order-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: order-service
+    ports:
+      - "8082:8082"
+    depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin, restaurant-service]
+    restart: on-failure
+
+  payment-service:
+    build: ./Backend/payment-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: payment-service
+    ports:
+      - "8084:8084"
+    depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin, order-service]
+    restart: on-failure
+
+  recrutement-service:
+    build: ./Backend/recrutement-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: recrutement-service
+    ports:
+      - "8089:8089"
+    depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin]
+    restart: on-failure
+
+  restaurant-service:
+    build: ./Backend/restaurant-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: restaurant-service
+    ports:
+      - "8081:8081"
+    depends_on: [eureka-server, config-server, keycloak]
+    restart: on-failure
+
+  reclamation-service:
+    build: ./Backend/reclamation-service
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      SERVICE_HOST: reclamation-service
+      EUREKA_URL: http://eureka-server:8761/eureka
+      RABBITMQ_HOST: rabbitmq
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-foodgo}
+      ORDER_SERVICE_URL: http://order-service:8082
+      KEYCLOAK_ISSUER: http://localhost:8180/realms/foodgo
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/foodgo/protocol/openid-connect/certs
+    ports:
+      - "8088:8088"
+    depends_on:
+      mysql: { condition: service_healthy }
+      config-server: { condition: service_started }
+      eureka-server: { condition: service_started }
+    restart: on-failure
+
+  # ---------- API Gateway ----------
+  api-gateway:
+    build: ./Backend/api-gateway
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on: [eureka-server, config-server, keycloak]
+    restart: on-failure
+
+  # ---------- Front Angular (nginx) ----------
+  frontend:
+    build: ./Frontend/foodgo-web
+    ports:
+      - "4200:80"
+    depends_on: [api-gateway, keycloak]
+    restart: on-failure
+
+volumes:
+  mysql-data:

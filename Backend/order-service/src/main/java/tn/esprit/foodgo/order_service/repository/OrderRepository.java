@@ -13,4 +13,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByRestaurantId(Long restaurantId);
 
     List<Order> findByStatus(OrderStatus status);
+
+    /** Commandes encore à payer créées avant une date (annulation automatique). */
+    List<Order> findByStatusAndCreatedAtBefore(OrderStatus status, java.time.LocalDateTime before);
 }
