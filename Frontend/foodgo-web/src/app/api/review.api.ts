@@ -8,7 +8,7 @@ import { mock } from './mock';
  * review-service (port 8086) — Ezdin Jlidi.
  * ➜ Quand ton service tourne : passe USE_MOCK à false.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const LIST: Review[] = [
   { id: 1, orderId: 1042, restaurantId: 1, rating: 5, comment: 'Pizza encore chaude, livreur super sympa !' },
