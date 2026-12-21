@@ -84,11 +84,10 @@ services:
     build: ./Backend/order-service
     environment:
       <<: *spring
-      SPRING_PROFILES_ACTIVE: mock          # plats simulés tant que restaurant-service n'est pas branché
       EUREKA_INSTANCE_HOSTNAME: order-service
     ports:
       - "8082:8082"
-    depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin]
+    depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin, restaurant-service]
     restart: on-failure
 
   payment-service:

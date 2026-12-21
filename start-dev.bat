@@ -27,8 +27,12 @@ echo [3/6] Config Server (8888)...
 start "Config 8888" cmd /k "cd /d %ROOT%\config-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
 
-echo [4/6] order-service (8082, profil mock)...
-start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mock"
+echo [3b] restaurant-service (8081)...
+start "restaurant-service 8081" cmd /k "cd /d %ROOT%\restaurant-service && mvnw.cmd spring-boot:run"
+timeout /t 15 /nobreak >nul
+
+echo [4/6] order-service (8082, plats reels via restaurant-service)...
+start "order-service 8082" cmd /k "cd /d %ROOT%\order-service && mvnw.cmd spring-boot:run"
 timeout /t 15 /nobreak >nul
 
 echo [5/6] payment-service (8084)...
@@ -40,7 +44,7 @@ start "reclamation-service 8088" cmd /k "cd /d %ROOT%\reclamation-service && (if
 echo.
 echo Tout est lance. Attendre ~1 minute puis ouvrir :
 echo   Eureka   : http://localhost:8761
-echo   Swagger  : http://localhost:8082/swagger-ui.html  et  http://localhost:8084/swagger-ui.html
+echo   Swagger  : http://localhost:8081/swagger-ui.html  8082  8084  (meme chemin)
 echo   RabbitMQ : http://localhost:15672  (guest / guest)
 echo   Zipkin   : http://localhost:9411  (traces)
 echo   Keycloak : http://localhost:8180  (admin / admin)
