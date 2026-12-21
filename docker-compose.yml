@@ -147,6 +147,16 @@ services:
       eureka-server: { condition: service_started }
     restart: on-failure
 
+  review-service:
+    build: ./Backend/review-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: review-service
+    ports:
+      - "8086:8086"
+    depends_on: [eureka-server, config-server, keycloak, zipkin, order-service]
+    restart: on-failure
+
   delivery-service:
     build: ./Backend/delivery-service
     environment:

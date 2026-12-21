@@ -47,6 +47,9 @@ start "reclamation-service 8088" cmd /k "cd /d %ROOT%\reclamation-service && (if
 echo [6b] recrutement-service (8089)...
 start "recrutement-service 8089" cmd /k "cd /d %ROOT%\recrutement-service && mvnw.cmd spring-boot:run"
 
+echo [6d] review-service (8086)...
+start "review-service 8086" cmd /k "cd /d %ROOT%\review-service && mvnw.cmd spring-boot:run"
+
 echo [6c] delivery-service (8083, FastAPI - Python 3.12 requis)...
 start "delivery-service 8083" cmd /k "cd /d %ROOT%\delivery-service && (if not exist .venv (python -m venv .venv && .venv\Scripts\pip install -r requirements.txt)) && .venv\Scripts\python -m uvicorn main:app --port 8083"
 
