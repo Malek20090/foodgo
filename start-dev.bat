@@ -41,8 +41,15 @@ start "payment-service 8084" cmd /k "cd /d %ROOT%\payment-service && mvnw.cmd sp
 echo [6/6] reclamation-service (8088, NestJS - MySQL XAMPP doit tourner sur 3306)...
 start "reclamation-service 8088" cmd /k "cd /d %ROOT%\reclamation-service && (if not exist node_modules npm install) && npm run start:dev"
 
+echo [6b] recrutement-service (8089)...
+start "recrutement-service 8089" cmd /k "cd /d %ROOT%\recrutement-service && mvnw.cmd spring-boot:run"
+
+echo [7/7] API Gateway (8080) : point d'entree unique du front...
+start "api-gateway 8080" cmd /k "cd /d %ROOT%\api-gateway && mvnw.cmd spring-boot:run"
+
 echo.
 echo Tout est lance. Attendre ~1 minute puis ouvrir :
+echo   Front    : http://localhost:4200  (npm start, passe par la Gateway 8080)
 echo   Eureka   : http://localhost:8761
 echo   Swagger  : http://localhost:8081/swagger-ui.html  8082  8084  (meme chemin)
 echo   RabbitMQ : http://localhost:15672  (guest / guest)

@@ -157,7 +157,7 @@ services:
     build: ./Frontend/foodgo-web
     ports:
       - "4200:80"
-    depends_on: [order-service, payment-service, reclamation-service, recrutement-service, keycloak]
+    depends_on: [api-gateway, keycloak]
     restart: on-failure
 
 volumes:
