@@ -8,7 +8,7 @@ import { mock } from './mock';
  * restaurant-service (port 8081) — Hanin Saidi.
  * ➜ Quand ton service tourne : passe USE_MOCK à false. Si ton JSON est différent, adapte les interfaces de models.ts.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 /** Restaurant du compte de test resto1 (en attendant un champ « ownerId » dans restaurant-service). */
 export const MY_RESTAURANT_ID = 1;

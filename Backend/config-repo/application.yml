@@ -13,6 +13,10 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/foodgo}
 management:
+  # Tracing : 100 % des requêtes envoyées à Zipkin (dev)
+  tracing:
+    sampling:
+      probability: 1.0
   endpoints:
     web:
       exposure:

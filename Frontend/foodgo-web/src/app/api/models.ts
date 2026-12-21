@@ -34,6 +34,9 @@ export interface Dish {
 /* ----- order-service (réel) ----- */
 export type OrderStatus = 'CREATED' | 'PAID' | 'ACCEPTED' | 'PREPARING' | 'READY' | 'PICKED_UP' | 'DELIVERED' | 'CANCELLED';
 
+/** Une étape de l'historique d'une commande (GET /api/orders/{id}/history). */
+export interface StatusHistory { status: OrderStatus; changedBy: string; changedAt: string; }
+
 export interface OrderItem { dishId: number; dishName: string; unitPrice: number; quantity: number; subTotal: number; }
 
 export interface Order {
@@ -60,7 +63,7 @@ export interface Delivery { id: number; orderId: number; restaurantName: string;
 
 /* ----- payment-service ----- */
 export type PaymentMethod = 'CARD' | 'CASH';
-export interface Payment { id: number; orderId: number; amount: number; method: PaymentMethod; status: 'COMPLETED' | 'FAILED'; }
+export interface Payment { id: number; orderId: number; amount: number; method: PaymentMethod; status: 'COMPLETED' | 'FAILED' | 'REFUNDED'; failureReason?: string; }
 
 /* ----- review-service ----- */
 export interface Review { id?: number; orderId: number; restaurantId: number; rating: number; comment: string; }

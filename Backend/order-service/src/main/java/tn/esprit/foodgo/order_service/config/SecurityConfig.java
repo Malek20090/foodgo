@@ -1,11 +1,13 @@
 package tn.esprit.foodgo.order_service.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -22,6 +24,7 @@ import java.util.Map;
  * Les rôles viennent de realm_access.roles (CLIENT, RESTAURANT_OWNER, COURIER, ADMIN).
  */
 @Configuration
+@EnableWebSecurity // nécessaire aussi pour les tests @WebMvcTest (qui ne chargent pas toute la sécurité)
 public class SecurityConfig {
 
     @Bean
@@ -31,6 +34,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(f -> f.sameOrigin()))  // console H2
             .authorizeHttpRequests(auth -> auth
+                // Suite d'une requête déjà autorisée (flux SSE, page d'erreur) : pas de 2e contrôle
+                .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                 // Documentation, santé, console H2 : publics
                 .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
                         "/actuator/health/**", "/actuator/info", "/h2-console/**").permitAll()

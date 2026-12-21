@@ -2,6 +2,7 @@ package tn.esprit.foodgo.order_service.messaging;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import tn.esprit.foodgo.order_service.exception.OrderNotFoundException;
@@ -27,8 +28,10 @@ public class PaymentEventListener {
         try {
             orderService.markPaid(event.orderId(), event.amount());
         } catch (OrderNotFoundException e) {
-            // on ne relance pas le message : il serait rejeté à l'infini
-            log.warn("Paiement reçu pour une commande inconnue : {}", event.orderId());
+            // message rejeté sans le remettre dans la file : il part dans la dead-letter queue
+            // (order-service.payments.dlq) où on peut l'examiner dans l'interface RabbitMQ
+            log.warn("Paiement reçu pour une commande inconnue : {} → dead-letter queue", event.orderId());
+            throw new AmqpRejectAndDontRequeueException("Commande inconnue : " + event.orderId(), e);
         }
     }
 }

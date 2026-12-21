@@ -5,10 +5,10 @@ import { ChatMessage, Reclamation, ReclamationStatus } from './models';
 import { mock } from './mock';
 
 /**
- * reclamation-service + chat (port 8088) — Malek Knani.
- * ➜ Quand ton service tourne : passe USE_MOCK à false (le chat temps réel pourra passer par WebSocket).
+ * reclamation-service + chat (port 8088, NestJS) — Malek Knani, déjà branché.
+ * ➜ Remettre USE_MOCK à true pour tester le front sans reclamation-service (ni MySQL).
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const now = () => new Date().toISOString();
 const LIST: Reclamation[] = [
