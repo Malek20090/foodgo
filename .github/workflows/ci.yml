@@ -31,10 +31,10 @@ jobs:
           cache: maven
           cache-dependency-path: Backend/${{ matrix.service }}/pom.xml
 
+      # Maven déjà installé sur la machine GitHub : pas de téléchargement par mvnw
+      # (ce téléchargement échoue parfois et fait rater le job pour rien)
       - name: Lancer les tests (JUnit + Mockito + MockMvc)
-        run: |
-          chmod +x mvnw
-          ./mvnw -B test
+        run: mvn -B test
 
       - name: Garder le rapport des tests
         if: always()
@@ -60,8 +60,10 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/foodgo-web/package-lock.json
 
+      # npm install (et pas npm ci) : le package-lock.json est généré sous Windows,
+      # npm ci refuse s'il n'est pas exactement synchronisé avec la plateforme Linux de GitHub
       - name: Installer les dépendances
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Compiler le front (production)
         run: npx ng build
