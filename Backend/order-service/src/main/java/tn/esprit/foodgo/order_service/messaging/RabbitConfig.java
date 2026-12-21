@@ -22,6 +22,9 @@ public class RabbitConfig {
     /** Dead-letter : les messages qui provoquent une erreur atterrissent ici au lieu d'être perdus. */
     public static final String DEAD_LETTER_EXCHANGE = "foodgo.dlx";
     public static final String PAYMENT_DLQ = "order-service.payments.dlq";
+    /** File qui reçoit les changements de statut de livraison (delivery-service). */
+    public static final String DELIVERY_QUEUE = "order-service.deliveries";
+    public static final String DELIVERY_DLQ = "order-service.deliveries.dlq";
 
     /** Exchange de type topic partagé par tous les microservices FoodGo. */
     @Bean
@@ -57,6 +60,30 @@ public class RabbitConfig {
     @Bean
     public Binding paymentBinding(Queue paymentQueue, TopicExchange foodgoExchange) {
         return BindingBuilder.bind(paymentQueue).to(foodgoExchange).with("payment.*");
+    }
+
+    /** Livraisons : même principe que les paiements (dead-letter en cas d'erreur). */
+    @Bean
+    public Queue deliveryQueue() {
+        return QueueBuilder.durable(DELIVERY_QUEUE)
+                .deadLetterExchange(DEAD_LETTER_EXCHANGE)
+                .deadLetterRoutingKey(DELIVERY_DLQ)
+                .build();
+    }
+
+    @Bean
+    public Queue deliveryDeadLetterQueue() {
+        return QueueBuilder.durable(DELIVERY_DLQ).build();
+    }
+
+    @Bean
+    public Binding deliveryDeadLetterBinding(Queue deliveryDeadLetterQueue, DirectExchange deadLetterExchange) {
+        return BindingBuilder.bind(deliveryDeadLetterQueue).to(deadLetterExchange).with(DELIVERY_DLQ);
+    }
+
+    @Bean
+    public Binding deliveryBinding(Queue deliveryQueue, TopicExchange foodgoExchange) {
+        return BindingBuilder.bind(deliveryQueue).to(foodgoExchange).with("delivery.status.changed");
     }
 
     /** Les messages sont envoyés en JSON (lisibles par n'importe quel langage). */

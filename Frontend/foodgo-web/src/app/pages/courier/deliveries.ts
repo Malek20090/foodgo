@@ -67,11 +67,12 @@ export class Deliveries {
 
   protected readonly list = signal<Delivery[]>([]);
   protected readonly available = signal(true);
-  protected readonly doneCount = computed(() => this.list().filter((d) => d.status === 'DELIVERED').length + 4);
-  protected readonly earned = computed(() => this.list().filter((d) => d.status === 'DELIVERED').reduce((s, d) => s + d.fee, 18));
+  protected readonly doneCount = computed(() => this.list().filter((d) => d.status === 'DELIVERED').length);
+  protected readonly earned = computed(() => this.list().filter((d) => d.status === 'DELIVERED').reduce((s, d) => s + d.fee, 0));
 
   constructor() {
-    this.api.mine().subscribe((l) => this.list.set(l));
+    // À l'ouverture : le livreur est « dispo » côté serveur (créé au 1er appel) et reçoit une livraison en attente
+    this.api.setAvailability(true).subscribe(() => this.api.mine().subscribe((l) => this.list.set(l)));
   }
 
   protected toggle(): void {
@@ -85,7 +86,7 @@ export class Deliveries {
     if (!next) return;
     this.api.updateStatus(d.id, next).subscribe(() => {
       this.list.update((l) => l.map((x) => (x.id === d.id ? { ...x, status: next } : x)));
-      this.toast.show(next === 'DELIVERED' ? `Livrée ! +${dt(d.fee)}` : 'Commande récupérée, en route');
+      this.toast.show(next === 'DELIVERED' ? `Livrée ! +${dt(d.fee)}` : next === 'PICKED_UP' ? 'Commande récupérée' : 'En route vers le client');
     });
   }
 }

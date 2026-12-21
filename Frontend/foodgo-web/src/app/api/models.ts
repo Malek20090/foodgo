@@ -58,7 +58,7 @@ export interface CreateOrderRequest {
 }
 
 /* ----- delivery-service ----- */
-export type DeliveryStatus = 'ASSIGNED' | 'PICKED_UP' | 'ON_THE_WAY' | 'DELIVERED';
+export type DeliveryStatus = 'PENDING' | 'ASSIGNED' | 'PICKED_UP' | 'ON_THE_WAY' | 'DELIVERED';
 export interface Delivery { id: number; orderId: number; restaurantName: string; address: string; fee: number; status: DeliveryStatus; courierName: string; }
 
 /* ----- payment-service ----- */

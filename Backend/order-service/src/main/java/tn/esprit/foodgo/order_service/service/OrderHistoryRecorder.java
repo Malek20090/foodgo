@@ -43,6 +43,7 @@ public class OrderHistoryRecorder {
         }
         return switch (status) {
             case PAID -> "payment-service";
+            case PICKED_UP, DELIVERED -> "delivery-service";
             case CANCELLED -> "annulation automatique";
             default -> "système";
         };

@@ -61,6 +61,12 @@ services:
       timeout: 5s
       retries: 20
 
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    # pas de port publié : utilisé seulement par delivery-service (tracking)
+
   # ---------- Spring Cloud ----------
   eureka-server:
     build: ./Backend/eureka-server
@@ -141,6 +147,20 @@ services:
       eureka-server: { condition: service_started }
     restart: on-failure
 
+  delivery-service:
+    build: ./Backend/delivery-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      SERVICE_HOST: delivery-service
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      MONGO_URL: mongodb://mongo:27017
+      KEYCLOAK_URL: http://keycloak:8080          # clés JWKS ; l'issuer reste localhost:8180
+      RESTAURANT_URL: http://restaurant-service:8081
+    ports:
+      - "8083:8083"
+    depends_on: [eureka-server, rabbitmq, mongo, keycloak]
+    restart: on-failure
+
   # ---------- API Gateway ----------
   api-gateway:
     build: ./Backend/api-gateway
@@ -162,3 +182,4 @@ services:
 
 volumes:
   mysql-data:
+  mongo-data:

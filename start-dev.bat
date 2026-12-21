@@ -19,6 +19,9 @@ docker start foodgo-rabbitmq >nul 2>&1 || docker run -d --name foodgo-rabbitmq -
 echo [1b] Zipkin (Docker, port 9411 : tracing distribue)...
 docker start foodgo-zipkin >nul 2>&1 || docker run -d --name foodgo-zipkin -p 9411:9411 openzipkin/zipkin
 
+echo [1c] MongoDB (Docker, tracking de delivery-service)...
+docker start foodgo-mongo >nul 2>&1 || docker run -d --name foodgo-mongo -p 27017:27017 mongo:7
+
 echo [2/6] Eureka Server (8761)...
 start "Eureka 8761" cmd /k "cd /d %ROOT%\eureka-server && mvnw.cmd spring-boot:run"
 timeout /t 20 /nobreak >nul
@@ -43,6 +46,9 @@ start "reclamation-service 8088" cmd /k "cd /d %ROOT%\reclamation-service && (if
 
 echo [6b] recrutement-service (8089)...
 start "recrutement-service 8089" cmd /k "cd /d %ROOT%\recrutement-service && mvnw.cmd spring-boot:run"
+
+echo [6c] delivery-service (8083, FastAPI - Python 3.12 requis)...
+start "delivery-service 8083" cmd /k "cd /d %ROOT%\delivery-service && (if not exist .venv (python -m venv .venv && .venv\Scripts\pip install -r requirements.txt)) && .venv\Scripts\python -m uvicorn main:app --port 8083"
 
 echo [7/7] API Gateway (8080) : point d'entree unique du front...
 start "api-gateway 8080" cmd /k "cd /d %ROOT%\api-gateway && mvnw.cmd spring-boot:run"

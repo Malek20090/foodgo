@@ -20,7 +20,7 @@ import { DELIVERY_STATUS } from './courier-status';
 
       @if (d(); as d) {
         <div class="spread"><h1 style="font-size: 30px">Course #{{ d.orderId }}</h1><span [class]="'badge ' + st[d.status].badge">{{ st[d.status].label }}</span></div>
-        <app-route-map [height]="230" [moving]="d.status === 'PICKED_UP'" [progress]="d.status === 'DELIVERED' ? 1 : 0" />
+        <app-route-map [height]="230" [moving]="d.status === 'ON_THE_WAY'" [progress]="d.status === 'DELIVERED' ? 1 : 0" />
 
         <div class="card stack">
           <div class="stop" [class.done]="d.status !== 'ASSIGNED'">

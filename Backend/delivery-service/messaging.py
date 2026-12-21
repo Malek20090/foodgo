@@ -2,7 +2,8 @@ import json, uuid, hashlib
 from datetime import datetime, timezone
 import aio_pika
 from pymongo.errors import DuplicateKeyError
-from config import RABBIT_URL, EXCHANGE, DEFAULT_FEE
+from config import RABBIT_URL, EXCHANGE, DEFAULT_FEE, RESTAURANT_URL
+import httpx
 from database import SessionLocal
 from models import Courier, Delivery
 from mongo import events, processed
@@ -42,11 +43,23 @@ async def on_timeline(message: aio_pika.IncomingMessage):
         except DuplicateKeyError:
             pass
 
+async def restaurant_name(restaurant_id) -> str:
+    """order.created ne contient que restaurantId : on demande le nom à restaurant-service."""
+    if not restaurant_id:
+        return ""
+    try:
+        async with httpx.AsyncClient(timeout=3) as client:
+            r = await client.get(f"{RESTAURANT_URL}/api/restaurants/{restaurant_id}")
+            return r.json().get("name", "") if r.status_code == 200 else ""
+    except Exception:
+        return ""
+
 async def find_order_info(order_id: int) -> dict:
     """Essaie de retrouver restaurant et adresse dans l'événement order.created."""
     ev = await events.find_one({"orderId": order_id, "type": "order.created"})
     p = (ev or {}).get("payload", {})
-    return {"restaurant_name": p.get("restaurantName", ""),
+    name = p.get("restaurantName") or await restaurant_name(p.get("restaurantId"))
+    return {"restaurant_name": name or "",
             "address": p.get("address") or p.get("deliveryAddress") or ""}
 
 def try_assign(db, d: Delivery) -> bool:
