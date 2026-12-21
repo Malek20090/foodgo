@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/foodgo
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: restaurant-service
+              uri: lb://restaurant-service
+              predicates:
+                - Path=/api/restaurants/**,/api/dishes/**
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**
+            - id: delivery-service
+              uri: lb://delivery-service
+              predicates:
+                - Path=/api/couriers/**,/api/deliveries/**,/api/tracking/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/payments/**
+            - id: review-service
+              uri: lb://review-service
+              predicates:
+                - Path=/api/reviews/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+            - id: reclamation-service
+              uri: lb://reclamation-service
+              predicates:
+                - Path=/api/reclamations/**
+            - id: recrutement-service
+              uri: lb://recrutement-service
+              predicates:
+                - Path=/api/recrutement/**
+server:
+  port: 8080
