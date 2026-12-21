@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -66,4 +67,31 @@ async def update_status(delivery_id: int, body: StatusIn, db: Session = Depends(
     db.commit()
     await publish("delivery.status.changed", {
         "deliveryId": d.id, "orderId": d.order_id, "status": d.status, "courierId": c.id})
+    return out(d)
+
+DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
+
+@router.get("/me/earnings")
+def my_earnings(db: Session = Depends(get_db), user=Depends(require_roles("COURIER"))):
+    """Gains de la semaine en cours (lundi -> dimanche) : page « Mes gains » du front."""
+    week = [{"day": day, "amount": 0.0, "count": 0} for day in DAYS]
+    c = db.query(Courier).filter_by(user_id=user["sub"]).first()
+    if not c:
+        return week
+    monday = (datetime.utcnow() - timedelta(days=datetime.utcnow().weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0)
+    for d in db.query(Delivery).filter(Delivery.courier_id == c.id, Delivery.status == "DELIVERED",
+                                       Delivery.created_at >= monday):
+        w = week[d.created_at.weekday()]
+        w["amount"] += d.fee
+        w["count"] += 1
+    return week
+
+@router.get("/{delivery_id}")
+def get_delivery(delivery_id: int, db: Session = Depends(get_db),
+                 _=Depends(require_roles("COURIER", "ADMIN"))):
+    """Détail d'une course (page « Course » du livreur)."""
+    d = db.get(Delivery, delivery_id)
+    if not d:
+        raise HTTPException(404, "Livraison introuvable")
     return out(d)

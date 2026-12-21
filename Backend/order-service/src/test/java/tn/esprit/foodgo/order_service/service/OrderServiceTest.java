@@ -200,4 +200,26 @@ class OrderServiceTest {
         assertThat(summary.totalAmount()).isEqualByComparingTo("10");
         assertThat(summary.status()).isEqualTo(OrderStatus.CREATED);
     }
+
+    @Test
+    @DisplayName("livraison : PICKED_UP puis DELIVERED font avancer la commande READY jusqu'à DELIVERED")
+    void applyDeliveryStatus_followsDelivery() {
+        Order order = orderWithStatus(OrderStatus.READY);
+
+        assertThat(orderService.applyDeliveryStatus(1L, "PICKED_UP")).isTrue();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PICKED_UP);
+        assertThat(orderService.applyDeliveryStatus(1L, "ON_THE_WAY")).isFalse(); // déjà PICKED_UP
+        assertThat(orderService.applyDeliveryStatus(1L, "DELIVERED")).isTrue();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.DELIVERED);
+    }
+
+    @Test
+    @DisplayName("livraison : un statut reçu trop tôt (commande pas encore prête) est ignoré sans erreur")
+    void applyDeliveryStatus_tooEarly_isIgnored() {
+        Order order = orderWithStatus(OrderStatus.PAID);
+
+        assertThat(orderService.applyDeliveryStatus(1L, "PICKED_UP")).isFalse();
+        assertThat(orderService.applyDeliveryStatus(1L, "ASSIGNED")).isFalse();
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
+    }
 }

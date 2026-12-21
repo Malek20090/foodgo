@@ -10,3 +10,9 @@ DEFAULT_FEE = float(os.getenv("DEFAULT_FEE", "5.0"))
 KEYCLOAK = os.getenv("KEYCLOAK_URL", "http://localhost:8180") + "/realms/foodgo"
 ISSUER = "http://localhost:8180/realms/foodgo"
 CERTS_URL = KEYCLOAK + "/protocol/openid-connect/certs"
+
+# Nom/adresse annoncés à Eureka (Docker : SERVICE_HOST=delivery-service)
+SERVICE_HOST = os.getenv("SERVICE_HOST", "localhost")
+SERVICE_IP = os.getenv("SERVICE_IP", "127.0.0.1")
+# restaurant-service : nom du restaurant pour la livraison (GET public)
+RESTAURANT_URL = os.getenv("RESTAURANT_URL", "http://localhost:8081")

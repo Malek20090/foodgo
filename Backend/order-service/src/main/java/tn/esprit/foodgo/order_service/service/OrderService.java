@@ -172,6 +172,34 @@ public class OrderService {
         return true;
     }
 
+    /**
+     * Appelé quand delivery-service change le statut d'une livraison.
+     * PICKED_UP / ON_THE_WAY -> commande PICKED_UP ; DELIVERED -> commande DELIVERED.
+     * Tolérant et idempotent : un message en double ou trop tôt est ignoré (log), sans erreur.
+     * @return true si le statut de la commande a changé
+     */
+    public boolean applyDeliveryStatus(Long id, String deliveryStatus) {
+        Order order = findOrder(id);
+        OrderStatus target = switch (deliveryStatus) {
+            case "PICKED_UP", "ON_THE_WAY" -> PICKED_UP;
+            case "DELIVERED" -> DELIVERED;
+            default -> null; // PENDING, ASSIGNED : rien à faire côté commande
+        };
+        if (target == null || order.getStatus() == target) {
+            return false;
+        }
+        // Livré sans "récupéré" reçu avant : on passe par PICKED_UP pour respecter le cycle de vie
+        if (target == DELIVERED && order.getStatus() == READY) {
+            updateStatus(id, PICKED_UP);
+        }
+        if (!TRANSITIONS.get(order.getStatus()).contains(target)) {
+            log.info("Commande {} au statut {} : livraison {} ignorée", id, order.getStatus(), deliveryStatus);
+            return false;
+        }
+        updateStatus(id, target);
+        return true;
+    }
+
     /** Annulation par un client : seulement sa propre commande (ownerId null = admin). */
     public OrderResponse cancel(Long id, String ownerId) {
         checkOwner(findOrder(id), ownerId);

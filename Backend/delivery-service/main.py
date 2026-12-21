@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 import py_eureka_client.eureka_client as eureka_client
-from config import EUREKA_URL
+from config import EUREKA_URL, SERVICE_HOST, SERVICE_IP
 from database import Base, engine
 import models, messaging
 from routers import couriers, deliveries, tracking
@@ -12,8 +12,8 @@ async def lifespan(app: FastAPI):
     await eureka_client.init_async(
         eureka_server=EUREKA_URL,
         app_name="delivery-service",
-        instance_host="localhost",
-        instance_ip="127.0.0.1",
+        instance_host=SERVICE_HOST,
+        instance_ip=SERVICE_IP,
         instance_port=8083)
     await messaging.start()
     yield

@@ -8,7 +8,7 @@ import { mock } from './mock';
  * delivery-service + tracking (port 8083) — Rania Kachroud.
  * ➜ Quand ton service tourne : passe USE_MOCK à false.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const MINE: Delivery[] = [
   { id: 1, orderId: 1042, restaurantName: 'Pizza Napoli', address: 'Rue 7, Cité Ettadhamen', fee: 4, status: 'PICKED_UP', courierName: 'Sami' },
