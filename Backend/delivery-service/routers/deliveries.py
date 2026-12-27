@@ -49,7 +49,8 @@ async def assign(delivery_id: int, body: AssignIn, db: Session = Depends(get_db)
     c.available = False
     db.commit()
     await publish("delivery.status.changed", {
-        "deliveryId": d.id, "orderId": d.order_id, "status": d.status, "courierId": c.id})
+        "deliveryId": d.id, "orderId": d.order_id, "status": d.status, "courierId": c.id,
+        "courierUserId": c.user_id})
     return out(d)
 
 @router.patch("/{delivery_id}/status")
@@ -66,7 +67,8 @@ async def update_status(delivery_id: int, body: StatusIn, db: Session = Depends(
         c.available = True
     db.commit()
     await publish("delivery.status.changed", {
-        "deliveryId": d.id, "orderId": d.order_id, "status": d.status, "courierId": c.id})
+        "deliveryId": d.id, "orderId": d.order_id, "status": d.status, "courierId": c.id,
+        "courierUserId": c.user_id})
     return out(d)
 
 DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]

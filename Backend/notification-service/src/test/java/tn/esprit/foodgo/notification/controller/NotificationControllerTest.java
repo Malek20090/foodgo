@@ -2,13 +2,11 @@ package tn.esprit.foodgo.notification.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.foodgo.notification.IntegrationTest;
 import tn.esprit.foodgo.notification.entity.NotificationType;
 import tn.esprit.foodgo.notification.service.NotificationService;
 
@@ -18,14 +16,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Teste l'API complète avec la base H2. Chaque test est annulé à la fin (@Transactional). */
-@SpringBootTest(properties = {"spring.cloud.config.enabled=false", "eureka.client.enabled=false"})
-@AutoConfigureMockMvc
-@Transactional
-class NotificationControllerTest {
+/** Teste l'API complète avec la base H2. Voir IntegrationTest. */
+class NotificationControllerTest extends IntegrationTest {
 
     /** Faux token : id Keycloak "id-<login>", login et rôle. Keycloak n'a pas besoin de tourner. */
     private static RequestPostProcessor user(String login, String role) {
@@ -138,5 +134,20 @@ class NotificationControllerTest {
         mvc.perform(post("/api/notifications").with(user("client1", "CLIENT")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":\"client1\",\"title\":\"Promo\",\"body\":\"x\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void preferencesToutActiveParDefautPuisModifiables() throws Exception {
+        mvc.perform(get("/api/notifications/me/preferences").with(user("client1", "CLIENT")))
+                .andExpect(jsonPath("$.paiement").value(true));
+        mvc.perform(put("/api/notifications/me/preferences").with(user("client1", "CLIENT"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"commande\":true,\"paiement\":false,\"livraison\":true,\"reclamation\":true}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/notifications/me/preferences").with(user("client1", "CLIENT")))
+                .andExpect(jsonPath("$.paiement").value(false));
+        mvc.perform(put("/api/notifications/me/preferences").with(user("client1", "CLIENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -62,7 +62,8 @@ async def set_availability(body: AvailabilityIn, db: Session = Depends(get_db),
             db.commit()
             await publish("delivery.status.changed", {
                 "deliveryId": d.id, "orderId": d.order_id,
-                "status": d.status, "courierId": c.id})
+                "status": d.status, "courierId": c.id,
+                "courierUserId": c.user_id})
             return out(c)
     db.commit()
     return out(c)
