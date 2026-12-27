@@ -53,6 +53,9 @@ start "review-service 8086" cmd /k "cd /d %ROOT%\review-service && mvnw.cmd spri
 echo [6c] delivery-service (8083, FastAPI - Python 3.12 requis)...
 start "delivery-service 8083" cmd /k "cd /d %ROOT%\delivery-service && (if not exist .venv (python -m venv .venv && .venv\Scripts\pip install -r requirements.txt)) && .venv\Scripts\python -m uvicorn main:app --port 8083"
 
+echo [6e] notification-service (8087)...
+start "notification-service 8087" cmd /k "cd /d %ROOT%\notification-service && mvnw.cmd spring-boot:run"
+
 echo [7/7] API Gateway (8080) : point d'entree unique du front...
 start "api-gateway 8080" cmd /k "cd /d %ROOT%\api-gateway && mvnw.cmd spring-boot:run"
 
