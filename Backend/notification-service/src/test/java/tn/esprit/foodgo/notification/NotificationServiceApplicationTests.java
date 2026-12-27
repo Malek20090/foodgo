@@ -2,11 +2,11 @@ package tn.esprit.foodgo.notification;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 
-@SpringBootTest(properties = {
-        "spring.cloud.config.enabled=false",   // pas besoin du Config Server pendant les tests
-        "eureka.client.enabled=false"          // ni d'Eureka
-})
+// Ni Config Server ni Eureka pendant les tests
+@SpringBootTest(properties = {"spring.cloud.config.enabled=false", "eureka.client.enabled=false"})
+@AutoConfigureMockMvc
 class NotificationServiceApplicationTests {
 
     @Test

@@ -28,7 +28,7 @@ public class Notification {
     private Long id;
 
     @Column(nullable = false)
-    private String userId;          // à qui elle est destinée
+    private String userId;          // destinataire : id Keycloak (sub) ou login (ex. resto1)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

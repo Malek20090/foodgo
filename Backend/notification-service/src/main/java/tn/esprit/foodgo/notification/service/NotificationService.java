@@ -9,8 +9,10 @@ import tn.esprit.foodgo.notification.entity.NotificationType;
 import tn.esprit.foodgo.notification.exception.NotificationNotFoundException;
 import tn.esprit.foodgo.notification.repository.NotificationRepository;
 
+import java.util.Collection;
 import java.util.List;
 
+/** "me" = les identifiants de l'utilisateur connecté : son id Keycloak (sub) et son login. */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -25,33 +27,33 @@ public class NotificationService {
 
     /** unread = true : non lues ; false : lues ; null : toutes. */
     @Transactional(readOnly = true)
-    public List<NotificationResponse> findMine(String userId, Boolean unread) {
+    public List<NotificationResponse> findMine(Collection<String> me, Boolean unread) {
         List<Notification> list = unread == null
-                ? repository.findByUserIdOrderByCreatedAtDescIdDesc(userId)
-                : repository.findByUserIdAndReadOrderByCreatedAtDescIdDesc(userId, !unread);
+                ? repository.findByUserIdInOrderByCreatedAtDescIdDesc(me)
+                : repository.findByUserIdInAndReadOrderByCreatedAtDescIdDesc(me, !unread);
         return list.stream().map(NotificationResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public long countUnread(String userId) {
-        return repository.countByUserIdAndReadFalse(userId);
+    public long countUnread(Collection<String> me) {
+        return repository.countByUserIdInAndReadFalse(me);
     }
 
-    public NotificationResponse markAsRead(Long id, String userId) {
-        Notification n = findOwned(id, userId);
+    public NotificationResponse markAsRead(Long id, Collection<String> me) {
+        Notification n = findOwned(id, me);
         n.setRead(true);
         return NotificationResponse.from(n);
     }
 
-    public void markAllAsRead(String userId) {
-        repository.markAllAsRead(userId);
+    public void markAllAsRead(Collection<String> me) {
+        repository.markAllAsRead(me);
     }
 
-    public void delete(Long id, String userId) {
-        repository.delete(findOwned(id, userId));
+    public void delete(Long id, Collection<String> me) {
+        repository.delete(findOwned(id, me));
     }
 
-    private Notification findOwned(Long id, String userId) {
-        return repository.findByIdAndUserId(id, userId).orElseThrow(() -> new NotificationNotFoundException(id));
+    private Notification findOwned(Long id, Collection<String> me) {
+        return repository.findByIdAndUserIdIn(id, me).orElseThrow(() -> new NotificationNotFoundException(id));
     }
 }
