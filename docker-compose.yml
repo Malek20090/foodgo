@@ -31,6 +31,8 @@ services:
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import
       - ./infra/keycloak-theme/foodgo:/opt/keycloak/themes/foodgo
+      # comptes créés par inscription conservés (base H2 de Keycloak sur disque)
+      - keycloak-data:/opt/keycloak/data
     ports:
       - "8180:8080"
 
@@ -91,6 +93,11 @@ services:
     environment:
       <<: *spring
       EUREKA_INSTANCE_HOSTNAME: order-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/orderdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - order-data:/data
     ports:
       - "8082:8082"
     depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin, restaurant-service]
@@ -101,6 +108,11 @@ services:
     environment:
       <<: *spring
       EUREKA_INSTANCE_HOSTNAME: payment-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/paymentdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - payment-data:/data
     ports:
       - "8084:8084"
     depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin, order-service]
@@ -111,6 +123,11 @@ services:
     environment:
       <<: *spring
       EUREKA_INSTANCE_HOSTNAME: recrutement-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/recrutementdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - recrutement-data:/data
     ports:
       - "8089:8089"
     depends_on: [eureka-server, config-server, rabbitmq, keycloak, zipkin]
@@ -121,6 +138,11 @@ services:
     environment:
       <<: *spring
       EUREKA_INSTANCE_HOSTNAME: restaurant-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/restaurantdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - restaurant-data:/data
     ports:
       - "8081:8081"
     depends_on: [eureka-server, config-server, keycloak]
@@ -152,6 +174,11 @@ services:
     environment:
       <<: *spring
       EUREKA_INSTANCE_HOSTNAME: review-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/reviewdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - review-data:/data
     ports:
       - "8086:8086"
     depends_on: [eureka-server, config-server, keycloak, zipkin, order-service]
@@ -166,6 +193,9 @@ services:
       MONGO_URL: mongodb://mongo:27017
       KEYCLOAK_URL: http://keycloak:8080          # clés JWKS ; l'issuer reste localhost:8180
       RESTAURANT_URL: http://restaurant-service:8081
+      SQL_URL: sqlite:////data/delivery.db   # SQLite sur disque (volume)
+    volumes:
+      - delivery-data:/data
     ports:
       - "8083:8083"
     depends_on: [eureka-server, rabbitmq, mongo, keycloak]
@@ -193,3 +223,10 @@ services:
 volumes:
   mysql-data:
   mongo-data:
+  keycloak-data:
+  order-data:
+  payment-data:
+  recrutement-data:
+  restaurant-data:
+  review-data:
+  delivery-data:

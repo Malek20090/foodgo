@@ -12,7 +12,7 @@ RUN mvn -q -B package -DskipTests
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 # Utilisateur non-root
-RUN useradd -r -u 1001 spring
+RUN useradd -r -u 1001 spring && mkdir -p /data && chown spring /data
 USER spring
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8084

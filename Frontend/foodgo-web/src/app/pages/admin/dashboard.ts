@@ -17,7 +17,7 @@ import { RECLAMATION_STATUS } from '../client/support';
         <section class="kpis">
           <div class="card amber kpi"><span class="kicker" style="color: #2B2D42">Commandes</span><span class="value display">{{ s.orders }}</span><span class="small strong">{{ s.ordersTrend }}</span></div>
           <div class="card cream kpi"><span class="kicker" style="color: #6E6A78">Chiffre d'affaires</span><span class="value display">{{ money(s.revenue) }}</span><span class="small strong">Panier moyen {{ s.avgBasket }} DT</span></div>
-          <div class="card kpi"><span class="kicker">Livreurs actifs</span><span class="value display">{{ s.activeCouriers }}</span><span class="small strong">{{ s.pausedCouriers }} en pause</span></div>
+          <div class="card kpi"><span class="kicker">Livreurs dispo</span><span class="value display">{{ s.activeCouriers }}</span><span class="small strong">{{ s.pausedCouriers }} hors ligne</span></div>
           <div class="card cream kpi"><span class="kicker" style="color: #6E6A78">Temps moyen</span><span class="value display">{{ s.avgTime }} min</span><span class="small strong">Objectif : 30 min</span></div>
         </section>
 
@@ -39,7 +39,7 @@ import { RECLAMATION_STATUS } from '../client/support';
             @for (r of s.topRestaurants; track r.name; let i = $index) {
               <div class="stack" style="gap: 6px">
                 <div class="spread small strong"><span>{{ r.name }}</span><span>{{ r.orders }}</span></div>
-                <div class="bar-bg light"><div class="bar-fill" [style.width.%]="(r.orders / s.topRestaurants[0].orders) * 100" [style.background]="topColors[i]"></div></div>
+                <div class="bar-bg light"><div class="bar-fill" [style.width.%]="(r.orders / (s.topRestaurants[0].orders || 1)) * 100" [style.background]="topColors[i]"></div></div>
               </div>
             }
           </div>

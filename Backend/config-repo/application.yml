@@ -1,4 +1,7 @@
 # Configuration commune à tous les services
+server:
+  # Token Keycloak + en-têtes : on accepte jusqu'à 32 KB (8 KB par défaut)
+  max-http-request-header-size: 32KB
 eureka:
   client:
     service-url:

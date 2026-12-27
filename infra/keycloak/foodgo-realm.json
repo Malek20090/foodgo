@@ -27,6 +27,16 @@
       {
         "name": "ADMIN",
         "description": "Administrateur de la plateforme"
+      },
+      {
+        "name": "default-roles-foodgo",
+        "description": "Rôles donnés à chaque nouveau compte (inscription) : CLIENT",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "CLIENT"
+          ]
+        }
       }
     ]
   },
@@ -144,5 +154,11 @@
         "ADMIN"
       ]
     }
-  ]
+  ],
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "defaultRole": {
+    "name": "default-roles-foodgo"
+  }
 }

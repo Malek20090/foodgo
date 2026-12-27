@@ -1,14 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { mock } from './mock';
+import { Order } from './models';
+import { OrderApi } from './order.api';
+import { RestaurantApi } from './restaurant.api';
 
 /**
  * Statistiques et listes de l'espace admin.
- * Pour l'instant des données d'exemple : plus tard, chaque chiffre pourra venir
- * du service concerné (order-service, delivery-service…) ou de la Gateway.
+ * Pas de service dédié : les chiffres sont calculés à partir des vrais services
+ * (order-service pour les commandes, restaurant-service pour les noms,
+ * delivery-service pour les livreurs), tous appelés via la Gateway.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 export interface AdminStats {
   orders: number; ordersTrend: string;
@@ -20,7 +24,10 @@ export interface AdminStats {
 }
 
 export type CourierState = 'DISPO' | 'EN_COURSE' | 'PAUSE' | 'HORS_LIGNE';
-export interface Courier { id: number; name: string; zone: string; vehicle: string; state: CourierState; today: number; rating: number; }
+export interface Courier { id: number; name: string; zone: string; vehicle: string; state: CourierState; today: number; rating: number | null; }
+
+/** Réponse de GET /api/couriers (delivery-service). */
+interface CourierDto { id: number; userId: string | null; name: string; phone: string | null; available: boolean; busy?: boolean; today?: number; }
 
 const STATS: AdminStats = {
   orders: 254, ordersTrend: '+12 % vs hier',
@@ -41,20 +48,99 @@ const COURIERS: Courier[] = [
   { id: 1, name: 'Sami Ben Ali', zone: 'Cité Ettadhamen', vehicle: 'Scooter', state: 'EN_COURSE', today: 5, rating: 4.9 },
   { id: 2, name: 'Yosra Trabelsi', zone: 'Ariana centre', vehicle: 'Vélo', state: 'DISPO', today: 7, rating: 4.8 },
   { id: 3, name: 'Karim Jaziri', zone: 'Ennasr', vehicle: 'Scooter', state: 'DISPO', today: 3, rating: 4.6 },
-  { id: 4, name: 'Nour Hamdi', zone: 'Menzah', vehicle: 'Moto', state: 'PAUSE', today: 6, rating: 4.7 },
-  { id: 5, name: 'Aziz Mansour', zone: 'Ariana centre', vehicle: 'Scooter', state: 'EN_COURSE', today: 4, rating: 4.5 },
-  { id: 6, name: 'Hela Gharbi', zone: 'Ennasr', vehicle: 'Vélo', state: 'HORS_LIGNE', today: 0, rating: 4.9 },
 ];
+
+/** Les dates de order-service sont en UTC sans fuseau : on ajoute « Z ». */
+function toDate(s: string): Date {
+  return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
+}
+
+function sameDay(a: Date, b: Date): boolean {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+/** Commandes réellement payées (on exclut CREATED et CANCELLED). */
+const PAID = new Set(['PAID', 'ACCEPTED', 'PREPARING', 'READY', 'PICKED_UP', 'DELIVERED']);
 
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
+  private readonly orderApi = inject(OrderApi);
+  private readonly restaurantApi = inject(RestaurantApi);
+
+  private rawCouriers(): Observable<CourierDto[]> {
+    return this.http.get<CourierDto[]>('/api/couriers').pipe(catchError(() => of([])));
+  }
 
   stats(): Observable<AdminStats> {
-    return USE_MOCK ? mock(STATS) : this.http.get<AdminStats>('/api/admin/stats');
+    if (USE_MOCK) return mock(STATS);
+    return forkJoin({
+      orders: this.orderApi.all().pipe(catchError(() => of([] as Order[]))),
+      names: this.restaurantApi.names().pipe(catchError(() => of({} as Record<number, string | undefined>))),
+      couriers: this.rawCouriers(),
+    }).pipe(map(({ orders, names, couriers }) => this.compute(orders, names, couriers)));
+  }
+
+  private compute(orders: Order[], names: Record<number, string | undefined>, couriers: CourierDto[]): AdminStats {
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 86_400_000);
+    const valid = orders.filter((o) => o.status !== 'CANCELLED');
+    const today = valid.filter((o) => sameDay(toDate(o.createdAt), now));
+    const yest = valid.filter((o) => sameDay(toDate(o.createdAt), yesterday)).length;
+
+    const paid = valid.filter((o) => PAID.has(o.status));
+    const revenue = paid.reduce((s, o) => s + o.totalAmount, 0);
+
+    const delivered = valid.filter((o) => o.status === 'DELIVERED');
+    const avgTime = delivered.length
+      ? Math.round(delivered.reduce((s, o) => s + (toDate(o.updatedAt).getTime() - toDate(o.createdAt).getTime()), 0) / delivered.length / 60_000)
+      : 0;
+
+    // Commandes du jour par heure : de 8h à 23h (élargi si une commande tombe en dehors).
+    const hours = today.map((o) => toDate(o.createdAt).getHours());
+    const from = Math.min(8, ...hours);
+    const to = Math.max(23, ...hours);
+    const perHour = [];
+    for (let h = from; h <= to; h++) perHour.push({ hour: h + 'h', count: hours.filter((x) => x === h).length });
+
+    // Top restos : tous les restaurants connus, triés par nombre de commandes.
+    const count: Record<number, number> = {};
+    for (const id of Object.keys(names)) count[+id] = 0;
+    for (const o of valid) count[o.restaurantId] = (count[o.restaurantId] ?? 0) + 1;
+    const topRestaurants = Object.entries(count)
+      .map(([id, n]) => ({ name: names[+id] ?? 'Restaurant ' + id, orders: n }))
+      .sort((a, b) => b.orders - a.orders)
+      .slice(0, 4);
+
+    const trend = yest ? `${today.length >= yest ? '+' : ''}${Math.round(((today.length - yest) / yest) * 100)} % vs hier` : `dont ${today.length} aujourd'hui`;
+
+    return {
+      orders: valid.length,
+      ordersTrend: trend,
+      revenue: Math.round(revenue * 1000) / 1000,
+      avgBasket: paid.length ? Math.round((revenue / paid.length) * 100) / 100 : 0,
+      activeCouriers: couriers.filter((c) => c.available).length,
+      pausedCouriers: couriers.filter((c) => !c.available).length,
+      avgTime,
+      perHour,
+      topRestaurants,
+    };
   }
 
   couriers(): Observable<Courier[]> {
-    return USE_MOCK ? mock(COURIERS) : this.http.get<Courier[]>('/api/couriers');
+    if (USE_MOCK) return mock(COURIERS);
+    return this.rawCouriers().pipe(
+      map((list) =>
+        list.map((c) => ({
+          id: c.id,
+          name: c.name,
+          zone: '—',
+          vehicle: '—',
+          state: c.busy ? 'EN_COURSE' : c.available ? 'DISPO' : 'HORS_LIGNE',
+          today: c.today ?? 0,
+          rating: null,
+        })),
+      ),
+    );
   }
 }
