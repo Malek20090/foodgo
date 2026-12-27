@@ -35,7 +35,7 @@ const STATE: Record<CourierState, { label: string; badge: string }> = {
                 <td class="muted">{{ c.zone }}</td>
                 <td>{{ c.vehicle }}</td>
                 <td><strong>{{ c.today }}</strong> <span class="muted small">courses</span></td>
-                <td>{{ c.rating }} ★</td>
+                <td>{{ c.rating ? c.rating + ' ★' : '—' }}</td>
                 <td><span [class]="'badge ' + st[c.state].badge">{{ st[c.state].label }}</span></td>
               </tr>
             }

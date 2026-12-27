@@ -58,6 +58,11 @@ export class AuthService {
     this.keycloak.login({ redirectUri: window.location.origin + redirectPath });
   }
 
+  /** Inscription client : page « Créer un compte » de Keycloak (rôle CLIENT par défaut). */
+  register(redirectPath = '/'): void {
+    this.keycloak.register({ redirectUri: window.location.origin + redirectPath });
+  }
+
   logout(): void {
     this.keycloak.logout({ redirectUri: window.location.origin });
   }

@@ -50,6 +50,7 @@
           <span class="avatar" [title]="auth.username()">{{ auth.initials() }}</span>
           <button class="icon-btn" type="button" (click)="auth.logout()" aria-label="Déconnexion"><app-icon name="logout" [size]="18" /></button>
         } @else {
+          <button class="btn peach" type="button" (click)="auth.register()">S'inscrire</button>
           <button class="btn" type="button" (click)="auth.login()">Connexion</button>
         }
       </div>

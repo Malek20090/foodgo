@@ -12,6 +12,10 @@ spring:
     gateway:
       server:
         webflux:
+          # Les services utilisent le token (Authorization), pas les cookies du navigateur :
+          # on les retire pour ne pas dépasser la taille max des en-têtes (erreur 400).
+          default-filters:
+            - RemoveRequestHeader=Cookie
           routes:
             - id: restaurant-service
               uri: lb://restaurant-service
@@ -47,3 +51,4 @@ spring:
                 - Path=/api/recrutement/**
 server:
   port: 8080
+  max-http-request-header-size: 32KB
