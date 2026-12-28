@@ -32,7 +32,7 @@
                 <div class="spread"><strong class="display">Notifications</strong>
                   <button class="btn sm ghost" type="button" (click)="readAll()">Tout lire</button></div>
                 @for (n of notifs(); track n.id) {
-                  <div class="n" [class.unread]="!n.read"><strong>{{ n.title }}</strong><span class="muted small">{{ n.body }}</span></div>
+                  <button class="n" type="button" [class.unread]="!n.read" (click)="read(n)"><strong>{{ n.title }}</strong><span class="muted small">{{ n.body }}</span></button>
                 } @empty { <p class="muted">Rien de neuf.</p> }
               </div>
             }

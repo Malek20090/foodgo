@@ -84,7 +84,8 @@ async def create_and_assign(data: dict):
         db.commit()
         await publish("delivery.status.changed", {
             "deliveryId": d.id, "orderId": d.order_id,
-            "status": d.status, "courierId": d.courier_id})
+            "status": d.status, "courierId": d.courier_id,
+            "courierUserId": d.courier.user_id if d.courier else None})
     finally:
         db.close()
 

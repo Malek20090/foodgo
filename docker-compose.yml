@@ -184,6 +184,21 @@ services:
     depends_on: [eureka-server, config-server, keycloak, zipkin, order-service]
     restart: on-failure
 
+  notification-service:
+    build: ./Backend/notification-service
+    environment:
+      <<: *spring
+      EUREKA_INSTANCE_HOSTNAME: notification-service
+      # H2 sur disque (volume) : les données restent après un redémarrage
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/notificationdb
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - notification-data:/data
+    ports:
+      - "8087:8087"
+    depends_on: [eureka-server, config-server, rabbitmq, keycloak, restaurant-service]
+    restart: on-failure
+
   delivery-service:
     build: ./Backend/delivery-service
     environment:
@@ -230,3 +245,4 @@ volumes:
   restaurant-data:
   review-data:
   delivery-data:
+  notification-data:

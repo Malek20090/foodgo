@@ -22,8 +22,8 @@
 .notif { position: relative; }
 .notif .icon-btn { position: relative; }
 .count { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; border-radius: 99px; background: var(--primary); color: #FFFFFF; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--card); }
-.panel { position: absolute; right: 0; top: 54px; width: 320px; padding: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 30; }
-.n { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; font-size: 14px; }
+.panel { position: absolute; right: 0; top: 54px; width: 320px; padding: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 30; max-height: 70vh; overflow-y: auto; }
+.n { display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; padding: 10px 12px; border: 0; border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .n.unread { background: var(--peach); }
 .toasts { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
 .toast { display: flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 999px; background: #2B2D42; color: #FBF7F2; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.2); }

@@ -6,9 +6,9 @@ import { mock } from './mock';
 
 /**
  * notification-service (port 8087) — travail de groupe.
- * ➜ Quand le service tourne : passe USE_MOCK à false.
+ * USE_MOCK = true : données fausses, pour travailler sans le service.
  */
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 const LIST: AppNotification[] = [
@@ -23,6 +23,11 @@ export class NotificationApi {
 
   mine(): Observable<AppNotification[]> {
     return USE_MOCK ? mock(LIST, 200) : this.http.get<AppNotification[]>('/api/notifications/me');
+  }
+
+  read(id: number): Observable<unknown> {
+    if (USE_MOCK) LIST.filter((n) => n.id === id).forEach((n) => (n.read = true));
+    return USE_MOCK ? mock({}) : this.http.patch(`/api/notifications/${id}/read`, {});
   }
 
   readAll(): Observable<unknown> {
