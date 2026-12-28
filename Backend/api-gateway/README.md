@@ -13,6 +13,8 @@ Point d'entrée unique. Routes `lb://` vers chaque microservice, validation des 
 | `/api/payments/**` | `lb://payment-service` |
 | `/api/reviews/**` | `lb://review-service` |
 | `/api/notifications/**` | `lb://notification-service` |
-| `/api/tracking/**` | `lb://tracking-service` |
+| `/api/tracking/**` | `lb://delivery-service` |
+| `/api/reclamations/**` | `lb://reclamation-service` |
+| `/api/recrutement/**` | `lb://recrutement-service` |
 
 > Le code sera ajouté après la validation de la conception (séance 4).

@@ -1,9 +1,12 @@
-# MS3 – delivery-service (Rania Kachroud)
+# MS3 – delivery-service + tracking (Rania Kachroud)
 server:
   port: 8083
 spring:
   datasource:
     url: jdbc:h2:mem:deliverydb
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_HOST:localhost}:27017/foodgo_tracking
   h2:
     console:
       enabled: true

@@ -1,0 +1,19 @@
+﻿# Dépendances et build
+node_modules/
+dist/
+coverage/
+
+# Variables d'environnement (mots de passe)
+.env
+.env.*
+
+# Logs et fichiers système
+*.log
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+*.tsbuildinfo
+*.tsbuildinfo

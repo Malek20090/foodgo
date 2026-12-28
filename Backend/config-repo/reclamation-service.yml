@@ -1,0 +1,16 @@
+# MS5 – reclamation-service (Malek Knani) – NestJS
+# Lu au démarrage par src/config/settings.ts via le Config Server (port 8888).
+# Les valeurs communes (Eureka, Keycloak, RabbitMQ) sont dans application.yml.
+server:
+  port: 8088
+
+reclamation:
+  # Base MySQL (XAMPP en local, conteneur mysql dans Docker Compose)
+  datasource:
+    host: ${DB_HOST:localhost}
+    port: ${DB_PORT:3306}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    database: foodgo_reclamation
+  # Adresse de secours d'order-service si Eureka ne le connaît pas
+  order-service-url: ${ORDER_SERVICE_URL:http://localhost:8082}

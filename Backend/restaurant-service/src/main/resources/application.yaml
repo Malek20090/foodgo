@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: restaurant-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/foodgo
+server:
+  port: 8081
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: foodgo-frontend
+      use-pkce-with-authorization-code-grant: true

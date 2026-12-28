@@ -1,0 +1,9 @@
+target/
+.idea/
+.idea_old/
+*.iml
+.mvn/
+mvnw
+mvnw.cmd
+HELP.md
+requests/

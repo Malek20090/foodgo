@@ -1,4 +1,4 @@
-# MS7 – notification-service (Yassmine Gragba)
+# MS7 – notification-service (Groupe)
 server:
   port: 8087
 spring:
