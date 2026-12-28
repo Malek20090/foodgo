@@ -33,11 +33,13 @@ function setup() {
   };
   const messages = {
     create: vi.fn((data: object) => data),
-    save: vi.fn(async (m: object) => ({ ...m, at: new Date('2026-12-20T11:00:00Z') })),
+    update: vi.fn(),
+    delete: vi.fn(),
+    save: vi.fn(async (m: object) => ({ ...m, id: 7, at: new Date('2026-12-20T11:00:00Z') })),
   };
   const orders = { assertOrderBelongsTo: vi.fn().mockResolvedValue({ id: 42, clientId: client1.sub, status: 'DELIVERED' }) };
   const events = { publish: vi.fn().mockResolvedValue(undefined) };
-  const chat = { message: vi.fn(), status: vi.fn() };
+  const chat = { message: vi.fn(), messageUpdated: vi.fn(), messageDeleted: vi.fn(), status: vi.fn() };
 
   const service = new ReclamationService(
     reclamations as never,
@@ -155,7 +157,9 @@ describe('ReclamationService', () => {
 
       const msg = await service.addMessage(1, 'Il manque mon dessert', client1);
 
-      expect(msg).toEqual({ from: MessageSender.CLIENT, text: 'Il manque mon dessert', at: '2026-12-20T11:00:00.000Z' });
+      expect(msg).toEqual({
+        id: 7, from: MessageSender.CLIENT, text: 'Il manque mon dessert', at: '2026-12-20T11:00:00.000Z', edited: false,
+      });
       expect(messages.create).toHaveBeenCalledWith(expect.objectContaining({ senderId: client1.sub }));
       expect(chat.message).toHaveBeenCalledWith({ reclamationId: 1, ...msg });
     });
@@ -178,6 +182,55 @@ describe('ReclamationService', () => {
       const { service, reclamations } = setup();
       reclamations.findOne.mockResolvedValue(reclamation());
       await expect(service.addMessage(1, 'Coucou', client2)).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('modifier / supprimer un message', () => {
+    /** Réclamation de client1 : message 7 écrit par lui, message 8 écrit par le support */
+    const withMessages = (status = ReclamationStatus.EN_COURS) =>
+      reclamation({
+        status,
+        messages: [
+          { id: 7, senderId: client1.sub, from: MessageSender.CLIENT, text: 'Fote', edited: false, at: new Date('2026-12-20T11:00:00Z') },
+          { id: 8, senderId: admin.sub, from: MessageSender.SUPPORT, text: 'Bonjour', edited: false, at: new Date('2026-12-20T11:05:00Z') },
+        ] as never,
+      });
+
+    it("l'auteur modifie son message : marqué modifié et poussé en temps réel", async () => {
+      const { service, reclamations, messages, chat } = setup();
+      reclamations.findOne.mockResolvedValue(withMessages());
+
+      const msg = await service.updateMessage(1, 7, 'Faute', client1);
+
+      expect(msg).toEqual({ id: 7, from: 'CLIENT', text: 'Faute', at: '2026-12-20T11:00:00.000Z', edited: true });
+      expect(messages.update).toHaveBeenCalledWith(7, { text: 'Faute', edited: true });
+      expect(chat.messageUpdated).toHaveBeenCalledWith({ reclamationId: 1, ...msg });
+    });
+
+    it("l'auteur supprime son message", async () => {
+      const { service, reclamations, messages, chat } = setup();
+      reclamations.findOne.mockResolvedValue(withMessages());
+
+      await service.deleteMessage(1, 7, client1);
+
+      expect(messages.delete).toHaveBeenCalledWith(7);
+      expect(chat.messageDeleted).toHaveBeenCalledWith(1, 7);
+    });
+
+    it.each([
+      ["le message de quelqu'un d'autre (403)", 8, client1, ReclamationStatus.EN_COURS, ForbiddenException],
+      ["même pour l'ADMIN (403)", 7, admin, ReclamationStatus.EN_COURS, ForbiddenException],
+      ['la réclamation d’un autre client (403)', 7, client2, ReclamationStatus.EN_COURS, ForbiddenException],
+      ['un message inconnu (404)', 99, client1, ReclamationStatus.EN_COURS, NotFoundException],
+      ['un chat clôturé (409)', 7, client1, ReclamationStatus.RESOLUE, ConflictException],
+    ])('refuse : %s', async (_cas, messageId, user, status, erreur) => {
+      const { service, reclamations, messages } = setup();
+      reclamations.findOne.mockResolvedValue(withMessages(status));
+
+      await expect(service.updateMessage(1, messageId, 'x', user)).rejects.toThrow(erreur);
+      await expect(service.deleteMessage(1, messageId, user)).rejects.toThrow(erreur);
+      expect(messages.update).not.toHaveBeenCalled();
+      expect(messages.delete).not.toHaveBeenCalled();
     });
   });
 

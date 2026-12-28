@@ -30,6 +30,8 @@ describe('API /api/reclamations (e2e)', () => {
     create: vi.fn().mockResolvedValue(RECLAMATION),
     updateStatus: vi.fn().mockResolvedValue({ ...RECLAMATION, status: 'EN_COURS' }),
     addMessage: vi.fn().mockResolvedValue({ from: 'CLIENT', text: 'Bonjour', at: '2026-12-20T11:00:00.000Z' }),
+    updateMessage: vi.fn().mockResolvedValue({ id: 7, from: 'CLIENT', text: 'Bonsoir', edited: true }),
+    deleteMessage: vi.fn().mockResolvedValue(undefined),
   };
 
   beforeAll(async () => {
@@ -129,6 +131,19 @@ describe('API /api/reclamations (e2e)', () => {
       .set(as('token-client'))
       .send({ text: 'Bonjour' })
       .expect(201));
+
+  it('CLIENT : PATCH /1/messages/7 -> 200, texte vide -> 400', async () => {
+    const patch = (text: string) =>
+      request(app.getHttpServer()).patch('/api/reclamations/1/messages/7').set(as('token-client')).send({ text });
+    await patch('Bonsoir').expect(200);
+    expect(service.updateMessage).toHaveBeenCalledWith(1, 7, 'Bonsoir', expect.objectContaining({ sub: 'client-1' }));
+    await patch('').expect(400);
+  });
+
+  it('DELETE /1/messages/7 -> 204, sans token -> 401', async () => {
+    await request(app.getHttpServer()).delete('/api/reclamations/1/messages/7').set(as('token-client')).expect(204);
+    await request(app.getHttpServer()).delete('/api/reclamations/1/messages/7').expect(401);
+  });
 
   it('id non numérique -> 400', () =>
     request(app.getHttpServer()).get('/api/reclamations/abc').set(as('token-client')).expect(400));

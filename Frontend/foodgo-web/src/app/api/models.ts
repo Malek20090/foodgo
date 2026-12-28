@@ -70,7 +70,8 @@ export interface Review { id?: number; orderId: number; restaurantId: number; ra
 
 /* ----- reclamation-service ----- */
 export type ReclamationStatus = 'OUVERTE' | 'EN_COURS' | 'RESOLUE' | 'REJETEE';
-export interface ChatMessage { from: 'CLIENT' | 'SUPPORT'; text: string; at: string; }
+/** id absent tant que le serveur n'a pas enregistré le message. */
+export interface ChatMessage { id?: number; from: 'CLIENT' | 'SUPPORT'; text: string; at: string; edited?: boolean; }
 export interface Reclamation { id: number; orderId: number; type: string; status: ReclamationStatus; createdAt: string; messages: ChatMessage[]; }
 
 /* ----- recrutement-service ----- */
@@ -78,4 +79,6 @@ export type CandidatureType = 'LIVREUR' | 'RESTAURANT';
 export interface Candidature { id?: number; type: CandidatureType; fullName: string; phone: string; city: string; details: string; status?: 'EN_ATTENTE' | 'ACCEPTEE' | 'REFUSEE'; }
 
 /* ----- notification-service ----- */
-export interface AppNotification { id: number; title: string; body: string; read: boolean; createdAt: string; }
+export type NotificationType = 'COMMANDE' | 'PAIEMENT' | 'LIVRAISON' | 'RECLAMATION' | 'ANNONCE';
+/** targetId : n° de commande ou de réclamation à ouvrir au clic. */
+export interface AppNotification { id: number; type?: NotificationType; title: string; body: string; targetId?: number | null; read: boolean; createdAt: string; }

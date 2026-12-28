@@ -97,24 +97,59 @@ export class ReclamationService {
   /** Propriétaire ou ADMIN : envoyer un message dans le chat */
   async addMessage(id: number, text: string, user: AuthenticatedUser) {
     const r = await this.getAllowed(id, user);
-    if (r.status === ReclamationStatus.RESOLUE || r.status === ReclamationStatus.REJETEE) {
-      throw new ConflictException('Réclamation clôturée : le chat est en lecture seule');
-    }
+    this.assertChatOpen(r);
     const msg = await this.messages.save(
       this.messages.create({
         from: this.isAdmin(user) ? MessageSender.SUPPORT : MessageSender.CLIENT,
         senderId: user.sub,
         text,
+        edited: false,
         reclamation: { id: r.id } as Reclamation,
       }),
     );
-    const response = { from: msg.from, text: msg.text, at: msg.at.toISOString() };
+    const response = this.toMessage(msg);
     // Temps réel : le message apparaît tout de suite chez l'autre personne
     this.chat.message({ reclamationId: r.id, ...response });
     return response;
   }
 
+  /** L'auteur corrige son message (tant que la réclamation n'est pas clôturée) */
+  async updateMessage(id: number, messageId: number, text: string, user: AuthenticatedUser) {
+    const msg = await this.getOwnMessage(id, messageId, user);
+    await this.messages.update(messageId, { text, edited: true });
+    const response = this.toMessage({ ...msg, text, edited: true });
+    this.chat.messageUpdated({ reclamationId: id, ...response });
+    return response;
+  }
+
+  /** L'auteur supprime son message (tant que la réclamation n'est pas clôturée) */
+  async deleteMessage(id: number, messageId: number, user: AuthenticatedUser) {
+    await this.getOwnMessage(id, messageId, user);
+    await this.messages.delete(messageId);
+    this.chat.messageDeleted(id, messageId);
+  }
+
   // ---------- outils internes ----------
+
+  private assertChatOpen(r: Reclamation) {
+    if (r.status === ReclamationStatus.RESOLUE || r.status === ReclamationStatus.REJETEE) {
+      throw new ConflictException('Réclamation clôturée : le chat est en lecture seule');
+    }
+  }
+
+  /** Le message existe dans cette réclamation (404), il est à moi (403) et le chat est ouvert (409) */
+  private async getOwnMessage(id: number, messageId: number, user: AuthenticatedUser) {
+    const r = await this.getAllowed(id, user);
+    const msg = r.messages.find((m) => m.id === messageId);
+    if (!msg) throw new NotFoundException(`Message ${messageId} introuvable`);
+    if (msg.senderId !== user.sub) throw new ForbiddenException("Ce message n'est pas le vôtre");
+    this.assertChatOpen(r);
+    return msg;
+  }
+
+  private toMessage(m: Message) {
+    return { id: m.id, from: m.from, text: m.text, at: m.at.toISOString(), edited: m.edited };
+  }
 
   private isAdmin(user: AuthenticatedUser) {
     return user.roles.includes('ADMIN');
@@ -140,7 +175,7 @@ export class ReclamationService {
       createdAt: r.createdAt.toISOString(),
       messages: (r.messages ?? [])
         .sort((a, b) => a.at.getTime() - b.at.getTime())
-        .map((m) => ({ from: m.from, text: m.text, at: m.at.toISOString() })),
+        .map((m) => this.toMessage(m)),
     };
   }
 }

@@ -2,12 +2,25 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import Keycloak from 'keycloak-js';
 import { io, type Socket } from 'socket.io-client';
-import { ChatMessage, ReclamationStatus } from '../api/models';
+import { ChatMessage, Reclamation, ReclamationStatus } from '../api/models';
 
 /** Ce que reclamation-service pousse en temps réel dans le chat d'une réclamation. */
 export type ChatEvent =
   | { kind: 'message'; reclamationId: number; message: ChatMessage }
+  | { kind: 'updated'; reclamationId: number; message: ChatMessage }
+  | { kind: 'deleted'; reclamationId: number; messageId: number }
   | { kind: 'status'; reclamationId: number; status: ReclamationStatus };
+
+/** Applique une modification ou une suppression de message à la liste des réclamations. */
+export function applyMessageChange(list: Reclamation[], e: Extract<ChatEvent, { kind: 'updated' | 'deleted' }>): Reclamation[] {
+  return list.map((r) => {
+    if (r.id !== e.reclamationId) return r;
+    const messages = e.kind === 'deleted'
+      ? r.messages.filter((m) => m.id !== e.messageId)
+      : r.messages.map((m) => (m.id === e.message.id ? { ...m, text: e.message.text, edited: true } : m));
+    return { ...r, messages };
+  });
+}
 
 /**
  * Chat en temps réel avec reclamation-service (Socket.IO) — Malek Knani.
@@ -34,11 +47,18 @@ export class ReclamationChatService {
   watch(reclamationId: number): Observable<ChatEvent> {
     return new Observable<ChatEvent>((subscriber) => {
       const s = this.connection();
+      const toMessage = (m: ChatMessage): ChatMessage => ({ id: m.id, from: m.from, text: m.text, at: m.at, edited: m.edited });
       const join = () => s.emit('join', { reclamationId });
       const onMessage = (m: ChatMessage & { reclamationId: number }) => {
         if (m.reclamationId === reclamationId) {
-          subscriber.next({ kind: 'message', reclamationId, message: { from: m.from, text: m.text, at: m.at } });
+          subscriber.next({ kind: 'message', reclamationId, message: toMessage(m) });
         }
+      };
+      const onUpdated = (m: ChatMessage & { reclamationId: number }) => {
+        if (m.reclamationId === reclamationId) subscriber.next({ kind: 'updated', reclamationId, message: toMessage(m) });
+      };
+      const onDeleted = (e: { reclamationId: number; id: number }) => {
+        if (e.reclamationId === reclamationId) subscriber.next({ kind: 'deleted', reclamationId, messageId: e.id });
       };
       const onStatus = (e: { reclamationId: number; status: ReclamationStatus }) => {
         if (e.reclamationId === reclamationId) subscriber.next({ kind: 'status', reclamationId, status: e.status });
@@ -46,6 +66,8 @@ export class ReclamationChatService {
 
       s.on('connect', join); // rejoindre aussi après une reconnexion
       s.on('message', onMessage);
+      s.on('message.updated', onUpdated);
+      s.on('message.deleted', onDeleted);
       s.on('status', onStatus);
       if (s.connected) join();
 
@@ -53,6 +75,8 @@ export class ReclamationChatService {
         s.emit('leave', { reclamationId });
         s.off('connect', join);
         s.off('message', onMessage);
+        s.off('message.updated', onUpdated);
+        s.off('message.deleted', onDeleted);
         s.off('status', onStatus);
       };
     });

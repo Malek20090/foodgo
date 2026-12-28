@@ -52,6 +52,15 @@ export class ReclamationApi {
       : this.http.post<ChatMessage>(`/api/reclamations/${id}/messages`, { text });
   }
 
+  /** Modifier son propre message (403 si ce n'est pas le sien, 409 si le chat est fermé) */
+  editMessage(id: number, messageId: number, text: string): Observable<ChatMessage> {
+    return this.http.patch<ChatMessage>(`/api/reclamations/${id}/messages/${messageId}`, { text });
+  }
+
+  deleteMessage(id: number, messageId: number): Observable<void> {
+    return this.http.delete<void>(`/api/reclamations/${id}/messages/${messageId}`);
+  }
+
   updateStatus(id: number, status: ReclamationStatus): Observable<Reclamation | undefined> {
     if (USE_MOCK) {
       const r = LIST.find((x) => x.id === id);

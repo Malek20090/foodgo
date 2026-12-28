@@ -18,11 +18,17 @@ import java.util.List;
 @Transactional
 public class NotificationService {
 
+    /**
+     * Destinataire commun à tous les administrateurs (on ne connaît pas leurs logins).
+     * Le ":" est interdit dans un login Keycloak : personne ne peut prendre ce nom.
+     */
+    public static final String ADMINS = "role:ADMIN";
+
     private final NotificationRepository repository;
 
     /** Crée une notification (annonce de l'admin et, à l'étape RabbitMQ, chaque événement reçu). */
-    public NotificationResponse create(String userId, NotificationType type, String title, String body) {
-        return NotificationResponse.from(repository.save(new Notification(userId, type, title, body)));
+    public NotificationResponse create(String userId, NotificationType type, String title, String body, Long targetId) {
+        return NotificationResponse.from(repository.save(new Notification(userId, type, title, body, targetId)));
     }
 
     /** unread = true : non lues ; false : lues ; null : toutes. */

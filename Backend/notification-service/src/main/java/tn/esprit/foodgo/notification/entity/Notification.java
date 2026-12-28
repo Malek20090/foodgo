@@ -40,16 +40,19 @@ public class Notification {
     @Column(nullable = false, length = 500)
     private String body;
 
+    private Long targetId;          // commande ou réclamation à ouvrir au clic (null pour une annonce)
+
     @Column(name = "is_read", nullable = false)
     private boolean read = false;
 
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
-    public Notification(String userId, NotificationType type, String title, String body) {
+    public Notification(String userId, NotificationType type, String title, String body, Long targetId) {
         this.userId = userId;
         this.type = type;
         this.title = title;
         this.body = body;
+        this.targetId = targetId;
     }
 }

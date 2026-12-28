@@ -33,7 +33,7 @@ class NotificationControllerTest extends IntegrationTest {
     @Autowired NotificationService service;
 
     private Long create(String user, String title) {
-        return service.create(user, NotificationType.COMMANDE, title, "texte").id();
+        return service.create(user, NotificationType.COMMANDE, title, "texte", 5L).id();
     }
 
     @Test
@@ -46,8 +46,20 @@ class NotificationControllerTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].title").value("Récente"))
+                .andExpect(jsonPath("$[0].targetId").value(5))
                 .andExpect(jsonPath("$[0].read").value(false))
                 .andExpect(jsonPath("$[1].title").value("Ancienne"));
+    }
+
+    @Test
+    void lesNotificationsDesAdminsSontReserveesAuRoleAdmin() throws Exception {
+        create(NotificationService.ADMINS, "Nouvelle réclamation");
+
+        mvc.perform(get("/api/notifications/me").with(user("admin1", "ADMIN")))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].title").value("Nouvelle réclamation"));
+        mvc.perform(get("/api/notifications/me").with(user("client1", "CLIENT")))
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

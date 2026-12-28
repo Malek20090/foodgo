@@ -1,12 +1,16 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { switchMap, map } from 'rxjs';
 import { ReclamationApi } from '../../api/reclamation.api';
 import { OrderApi } from '../../api/order.api';
-import { Order, Reclamation, ReclamationStatus } from '../../api/models';
+import { ChatMessage, Order, Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
-import { ReclamationChatService } from '../../core/reclamation-chat.service';
+import { ReclamationChatService, applyMessageChange } from '../../core/reclamation-chat.service';
 import { hhmm } from '../../core/format';
 import { IconComponent } from '../../shared/icon';
+import { ChatText } from '../../shared/chat-text';
 
 export const RECLAMATION_STATUS: Record<ReclamationStatus, { label: string; badge: string }> = {
   OUVERTE: { label: 'Ouverte', badge: 'primary' },
@@ -20,7 +24,7 @@ const QUICK = ['Commande en retard', 'Plat manquant', 'Mauvais plat'];
 /** Page 6 – Support : mes réclamations + chat avec le support (reclamation-service). */
 @Component({
   selector: 'app-support',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, ChatText],
   template: `
     <div class="page">
       <div><h1>Support</h1><p class="muted">Un souci avec une commande ? On règle ça ensemble.</p></div>
@@ -62,8 +66,11 @@ const QUICK = ['Commande en retard', 'Plat manquant', 'Mauvais plat'];
               <span class="muted small">Réclamation #{{ r.id }} · commande #{{ r.orderId }}</span>
             </header>
             <div class="messages" #scroller>
-              @for (m of r.messages; track $index) {
-                <div class="msg fade-in" [class.me]="m.from === 'CLIENT'">{{ m.text }}<small>{{ hhmm(m.at) }}</small></div>
+              @for (m of r.messages; track m.at) {
+                <div class="msg fade-in" [class.me]="m.from === 'CLIENT'">
+                  <app-chat-text [message]="m" [editable]="m.from === 'CLIENT' && !isClosed(r)" (edited)="editMessage(r, m, $event)" (removed)="deleteMessage(r, m)" />
+                  <small>{{ hhmm(m.at) }}</small>
+                </div>
               }
               @if (typing()) { <div class="msg typing"><i></i><i></i><i></i></div> }
             </div>
@@ -129,7 +136,14 @@ export class Support {
   protected newType = TYPES[0];
 
   constructor() {
-    this.api.mine().subscribe((l) => { this.list.set(l); this.selectedId.set(l[0]?.id ?? null); });
+    // /support?reclamation=11 (clic sur une notification) ouvre cette réclamation, sinon la plus récente
+    inject(ActivatedRoute).queryParamMap.pipe(
+      switchMap((q) => this.api.mine().pipe(map((l) => ({ l, wanted: Number(q.get('reclamation')) })))),
+      takeUntilDestroyed(),
+    ).subscribe(({ l, wanted }) => {
+      this.list.set(l);
+      this.selectedId.set((l.find((r) => r.id === wanted) ?? l[0])?.id ?? null);
+    });
     this.orderApi.mine().subscribe({ next: (o) => this.orders.set([...o].reverse()), error: () => this.orders.set([]) });
 
     // Temps réel : réponses du support et changements de statut de la réclamation ouverte
@@ -139,6 +153,8 @@ export class Support {
       const sub = this.chat.watch(id).subscribe((e) => {
         if (e.kind === 'status') {
           this.list.update((l) => l.map((r) => (r.id === id ? { ...r, status: e.status } : r)));
+        } else if (e.kind !== 'message') {
+          this.list.update((l) => applyMessageChange(l, e));
         } else if (e.message.from === 'SUPPORT') {
           // nos propres messages (CLIENT) sont déjà affichés
           this.typing.set(false);
@@ -169,14 +185,33 @@ export class Support {
   protected send(text: string): void {
     const r = this.selected();
     if (!r || !text.trim() || this.isClosed(r)) return;
-    this.push(r.id, { from: 'CLIENT', text: text.trim(), at: new Date().toISOString() });
+    const sent: ChatMessage = { from: 'CLIENT', text: text.trim(), at: new Date().toISOString() };
+    this.push(r.id, sent);
     this.text = '';
     this.typing.set(true);
     this.api.send(r.id, text.trim()).subscribe({
       // Le vrai service renvoie le message du client (déjà affiché) ; le mock renvoie une réponse du support.
-      // Le vrai service renvoie notre message (déjà affiché) ; la réponse du support arrive par le chat temps réel.
-      next: (m) => { this.typing.set(false); if (m.from === 'SUPPORT') this.push(r.id, m); },
+      // Le vrai service renvoie notre message (déjà affiché) avec son id : il devient modifiable. La réponse du support arrive par le chat.
+      next: (m) => {
+        this.typing.set(false);
+        if (m.from === 'SUPPORT') this.push(r.id, m);
+        else this.list.update((l) => l.map((x) => (x.id === r.id ? { ...x, messages: x.messages.map((y) => (y === sent ? { ...sent, id: m.id } : y)) } : x)));
+      },
       error: (e) => { this.typing.set(false); this.toast.show(e.error?.message ?? 'Message non envoyé', 'error'); },
+    });
+  }
+
+  protected editMessage(r: Reclamation, m: ChatMessage, text: string): void {
+    this.api.editMessage(r.id, m.id!, text).subscribe({
+      next: (message) => this.list.update((l) => applyMessageChange(l, { kind: 'updated', reclamationId: r.id, message })),
+      error: (e) => this.toast.show(e.error?.message ?? 'Message non modifié', 'error'),
+    });
+  }
+
+  protected deleteMessage(r: Reclamation, m: ChatMessage): void {
+    this.api.deleteMessage(r.id, m.id!).subscribe({
+      next: () => this.list.update((l) => applyMessageChange(l, { kind: 'deleted', reclamationId: r.id, messageId: m.id! })),
+      error: (e) => this.toast.show(e.error?.message ?? 'Message non supprimé', 'error'),
     });
   }
 

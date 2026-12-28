@@ -36,6 +36,7 @@ public class RabbitConfig {
                 BindingBuilder.bind(queue).to(exchange).with("order.#"),
                 BindingBuilder.bind(queue).to(exchange).with("payment.*"),
                 BindingBuilder.bind(queue).to(exchange).with("delivery.status.changed"),
+                BindingBuilder.bind(queue).to(exchange).with("reclamation.created"),
                 BindingBuilder.bind(queue).to(exchange).with("reclamation.status.changed"));
     }
 
