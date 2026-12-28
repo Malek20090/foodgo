@@ -20,16 +20,19 @@ Notifications des utilisateurs (client, restaurateur, livreur), affichées par l
 La notification d'un autre utilisateur répond 404. Swagger : `http://localhost:8087/swagger-ui.html` (bouton **Authorize**).
 
 ## Qui est prévenu ?
-| Événement (exchange `foodgo.events`) | Client | Restaurateur | Livreur |
-|---|---|---|---|
-| `payment.completed` | Paiement accepté | Nouvelle commande | |
-| `payment.failed` / `payment.refunded` | Paiement refusé / Remboursement | | |
-| `order.status.changed` ACCEPTED | Commande acceptée | | |
-| `order.status.changed` READY | Commande prête | | Commande à récupérer |
-| `order.cancelled` | Commande annulée | Oui, si elle était payée | Oui, s'il est affecté |
-| `delivery.status.changed` ASSIGNED | Livreur trouvé | | Nouvelle livraison |
-| `delivery.status.changed` ON_THE_WAY / DELIVERED | En route / Livrée | | |
-| `reclamation.status.changed` | En cours / Résolue / Rejetée | | |
+| Événement (exchange `foodgo.events`) | Client | Restaurateur | Livreur | Admin |
+|---|---|---|---|---|
+| `payment.completed` | Paiement accepté | Nouvelle commande | | |
+| `payment.failed` / `payment.refunded` | Paiement refusé / Remboursement | | | |
+| `order.status.changed` ACCEPTED | Commande acceptée | | | |
+| `order.status.changed` READY | Commande prête | | Commande à récupérer | |
+| `order.cancelled` | Commande annulée | Oui, si elle était payée | Oui, s'il est affecté | |
+| `delivery.status.changed` ASSIGNED | Livreur trouvé | | Nouvelle livraison | |
+| `delivery.status.changed` ON_THE_WAY / DELIVERED | En route / Livrée | | | |
+| `reclamation.created` | | | | Nouvelle réclamation |
+| `reclamation.status.changed` | En cours / Résolue / Rejetée | | | |
+
+Les notifications Admin sont communes à tous les administrateurs : lue par l'un, elle est lue pour tous.
 
 `order.created` ne prévient personne : il sert à retenir le client et le restaurant de la commande.
 

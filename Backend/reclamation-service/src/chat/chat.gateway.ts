@@ -29,7 +29,9 @@ function toAck(e: unknown): Ack {
  *   "leave"   { reclamationId }
  *   "message" { reclamationId, text }  -> envoyer un message (même règles que POST /{id}/messages)
  * Évènements reçus :
- *   "message" { reclamationId, from, text, at }
+ *   "message"         { reclamationId, id, from, text, at, edited }
+ *   "message.updated" { reclamationId, id, from, text, at, edited }  (modifié via PATCH /{id}/messages/{messageId})
+ *   "message.deleted" { reclamationId, id }                          (supprimé via DELETE /{id}/messages/{messageId})
  *   "status"  { reclamationId, status }
  */
 @WebSocketGateway({ path: '/api/reclamations/socket.io', cors: { origin: true, credentials: true } })

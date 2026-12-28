@@ -19,6 +19,9 @@ export class Message {
   @Column({ type: 'text' })
   text!: string;
 
+  @Column({ default: false })
+  edited!: boolean; // true si l'auteur a modifié son message
+
   @CreateDateColumn()
   at!: Date;
 

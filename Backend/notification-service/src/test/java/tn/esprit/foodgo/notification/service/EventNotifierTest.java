@@ -30,7 +30,7 @@ class EventNotifierTest extends IntegrationTest {
     }
 
     private void event(String type, String clientId, Long restaurantId, String status) {
-        notifier.handle(new FoodgoEvent(UUID.randomUUID().toString(), type, 5L, clientId, restaurantId, null, null, status));
+        notifier.handle(new FoodgoEvent(UUID.randomUUID().toString(), type, 5L, clientId, restaurantId, null, null, status, null));
     }
 
     private void created() { event("order.created", CLIENT, 1L, "CREATED"); }
@@ -53,6 +53,8 @@ class EventNotifierTest extends IntegrationTest {
         paid();
         assertThat(titles(CLIENT)).containsExactly("Paiement accepté");
         assertThat(titles("resto1")).containsExactly("Nouvelle commande");
+        assertThat(notifications.findMine(List.of(CLIENT, "resto1"), null))
+                .allSatisfy(n -> assertThat(n.targetId()).isEqualTo(5L));
     }
 
     @Test
@@ -73,7 +75,7 @@ class EventNotifierTest extends IntegrationTest {
 
     @Test
     void memeMessageDeuxFoisUneSeuleNotification() {
-        FoodgoEvent e = new FoodgoEvent("evt-1", "payment.failed", 5L, CLIENT, null, null, null, null);
+        FoodgoEvent e = new FoodgoEvent("evt-1", "payment.failed", 5L, CLIENT, null, null, null, null, null);
         notifier.handle(e);
         notifier.handle(e);
         assertThat(titles(CLIENT)).containsExactly("Paiement refusé");
@@ -111,7 +113,7 @@ class EventNotifierTest extends IntegrationTest {
     void leLivreurEstPrevenuDeSaLivraisonPuisQuandElleEstPrete() {
         created();
         paid();
-        notifier.handle(new FoodgoEvent("evt-3", "delivery.status.changed", 5L, null, null, null, "id-livreur1", "ASSIGNED"));
+        notifier.handle(new FoodgoEvent("evt-3", "delivery.status.changed", 5L, null, null, null, "id-livreur1", "ASSIGNED", null));
         event("order.status.changed", CLIENT, 1L, "READY");
         event("order.cancelled", CLIENT, 1L, "CANCELLED");
         assertThat(titles("id-livreur1")).containsExactly("Livraison annulée", "Commande à récupérer", "Nouvelle livraison");
@@ -119,9 +121,24 @@ class EventNotifierTest extends IntegrationTest {
 
     @Test
     void reclamationResoluePrevientLeClient() {
-        notifier.handle(new FoodgoEvent("evt-2", "reclamation.status.changed", 5L, CLIENT, null, 3L, null, "RESOLUE"));
+        notifier.handle(new FoodgoEvent("evt-2", "reclamation.status.changed", 5L, CLIENT, null, 3L, null, "RESOLUE", null));
         assertThat(notifications.findMine(List.of(CLIENT), null)).singleElement()
-                .satisfies(n -> assertThat(n.body()).contains("n°3"));
+                .satisfies(n -> {
+                    assertThat(n.body()).contains("n°3");
+                    assertThat(n.targetId()).isEqualTo(3L);   // la réclamation, pas la commande
+                });
+    }
+
+    @Test
+    void nouvelleReclamationPrevientLesAdminsPasLeClient() {
+        notifier.handle(new FoodgoEvent("evt-4", "reclamation.created", 5L, CLIENT, null, 3L, null, "OUVERTE", "Plat manquant"));
+        assertThat(titles(CLIENT)).isEmpty();
+        assertThat(notifications.findMine(List.of(NotificationService.ADMINS), null)).singleElement()
+                .satisfies(n -> {
+                    assertThat(n.title()).isEqualTo("Nouvelle réclamation");
+                    assertThat(n.body()).isEqualTo("Plat manquant (commande #5).");
+                    assertThat(n.targetId()).isEqualTo(3L);
+                });
     }
 
     @Test

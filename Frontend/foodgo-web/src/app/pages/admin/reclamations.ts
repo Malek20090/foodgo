@@ -1,18 +1,21 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { concat, last } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { concat, last, map, switchMap } from 'rxjs';
 import { ReclamationApi } from '../../api/reclamation.api';
-import { Reclamation, ReclamationStatus } from '../../api/models';
+import { ChatMessage, Reclamation, ReclamationStatus } from '../../api/models';
 import { ToastService } from '../../core/toast.service';
-import { ReclamationChatService } from '../../core/reclamation-chat.service';
+import { ReclamationChatService, applyMessageChange } from '../../core/reclamation-chat.service';
 import { hhmm } from '../../core/format';
 import { IconComponent } from '../../shared/icon';
+import { ChatText } from '../../shared/chat-text';
 import { RECLAMATION_STATUS } from '../client/support';
 
 /** Page 18 – Admin : réclamations (liste, conversation, changement de statut). */
 @Component({
   selector: 'app-admin-reclamations',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, ChatText],
   template: `
     <div class="page">
       <div class="spread">
@@ -41,8 +44,10 @@ import { RECLAMATION_STATUS } from '../client/support';
               </select>
             </div>
             <div class="messages">
-              @for (m of r.messages; track $index) {
-                <div class="msg" [class.me]="m.from === 'SUPPORT'"><strong class="small">{{ m.from === 'SUPPORT' ? 'Support' : 'Client' }}</strong>{{ m.text }}</div>
+              @for (m of r.messages; track m.at) {
+                <div class="msg" [class.me]="m.from === 'SUPPORT'"><strong class="small">{{ m.from === 'SUPPORT' ? 'Support' : 'Client' }}</strong>
+                  <app-chat-text [message]="m" [editable]="m.from === 'SUPPORT' && !isClosed(r)" (edited)="editMessage(r, m, $event)" (removed)="deleteMessage(r, m)" />
+                </div>
               } @empty { <p class="muted small">Pas encore de message.</p> }
             </div>
             @if (isClosed(r)) {
@@ -96,7 +101,14 @@ export class AdminReclamations {
   protected text = '';
 
   constructor() {
-    this.api.all().subscribe((l) => { this.list.set(l); this.selectedId.set(l[0]?.id ?? null); });
+    // /admin/reclamations?reclamation=11 (clic sur une notification) ouvre cette réclamation, sinon la plus récente
+    inject(ActivatedRoute).queryParamMap.pipe(
+      switchMap((q) => this.api.all().pipe(map((l) => ({ l, wanted: Number(q.get('reclamation')) })))),
+      takeUntilDestroyed(),
+    ).subscribe(({ l, wanted }) => {
+      this.list.set(l);
+      this.selectedId.set((l.find((r) => r.id === wanted) ?? l[0])?.id ?? null);
+    });
 
     // Temps réel : messages du client et changements de statut de la réclamation affichée
     effect((onCleanup) => {
@@ -105,6 +117,8 @@ export class AdminReclamations {
       const sub = this.chat.watch(id).subscribe((e) => {
         if (e.kind === 'status') {
           this.list.update((l) => l.map((x) => (x.id === id ? { ...x, status: e.status } : x)));
+        } else if (e.kind !== 'message') {
+          this.list.update((l) => applyMessageChange(l, e));
         } else if (e.message.from === 'CLIENT') {
           // nos propres réponses (SUPPORT) sont déjà affichées
           this.list.update((l) => l.map((x) => (x.id === id ? { ...x, messages: [...x.messages, e.message] } : x)));
@@ -129,6 +143,20 @@ export class AdminReclamations {
         this.toast.show(`Réclamation #${r.id} : ${this.st[status].label}`);
       },
       error: (e) => this.toast.show(e.error?.message ?? 'Changement de statut refusé', 'error'),
+    });
+  }
+
+  protected editMessage(r: Reclamation, m: ChatMessage, text: string): void {
+    this.api.editMessage(r.id, m.id!, text).subscribe({
+      next: (message) => this.list.update((l) => applyMessageChange(l, { kind: 'updated', reclamationId: r.id, message })),
+      error: (e) => this.toast.show(e.error?.message ?? 'Message non modifié', 'error'),
+    });
+  }
+
+  protected deleteMessage(r: Reclamation, m: ChatMessage): void {
+    this.api.deleteMessage(r.id, m.id!).subscribe({
+      next: () => this.list.update((l) => applyMessageChange(l, { kind: 'deleted', reclamationId: r.id, messageId: m.id! })),
+      error: (e) => this.toast.show(e.error?.message ?? 'Message non supprimé', 'error'),
     });
   }
 

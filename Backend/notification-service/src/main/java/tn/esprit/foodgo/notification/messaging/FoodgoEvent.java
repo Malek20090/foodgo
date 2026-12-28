@@ -15,5 +15,6 @@ public record FoodgoEvent(
         Long restaurantId,
         Long reclamationId,
         String courierUserId,  // id Keycloak du livreur
-        String status
+        String status,
+        String reclamationType // ex. Plat manquant
 ) {}

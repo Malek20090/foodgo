@@ -6,9 +6,11 @@ export const roomOf = (reclamationId: number) => `reclamation:${reclamationId}`;
 
 export interface ChatMessagePayload {
   reclamationId: number;
+  id: number;
   from: string; // CLIENT ou SUPPORT
   text: string;
   at: string;
+  edited: boolean;
 }
 
 /**
@@ -23,6 +25,16 @@ export class ChatNotifier {
   /** Nouveau message dans le chat d'une réclamation -> évènement "message" */
   message(payload: ChatMessagePayload) {
     this.server?.to(roomOf(payload.reclamationId)).emit('message', payload);
+  }
+
+  /** Message modifié par son auteur -> évènement "message.updated" */
+  messageUpdated(payload: ChatMessagePayload) {
+    this.server?.to(roomOf(payload.reclamationId)).emit('message.updated', payload);
+  }
+
+  /** Message supprimé par son auteur -> évènement "message.deleted" */
+  messageDeleted(reclamationId: number, id: number) {
+    this.server?.to(roomOf(reclamationId)).emit('message.deleted', { reclamationId, id });
   }
 
   /** Changement de statut -> évènement "status" */

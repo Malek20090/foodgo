@@ -35,7 +35,10 @@ public class EventNotifier {
         if (e.type() == null || alreadyProcessed(e.eventId())) {
             return;
         }
-        if (e.type().equals("reclamation.status.changed")) {
+        if (e.type().equals("reclamation.created")) {
+            send(e.reclamationId(), NotificationService.ADMINS, RECLAMATION, "Nouvelle réclamation",
+                    e.reclamationType() + " (commande #" + e.orderId() + ").");
+        } else if (e.type().equals("reclamation.status.changed")) {
             onReclamation(e);
         } else if (e.orderId() != null) {
             onOrder(e, remember(e));
@@ -48,15 +51,15 @@ public class EventNotifier {
         switch (e.type()) {
             case "payment.completed" -> {
                 order.setPaid(true);
-                send(client, PAIEMENT, "Paiement accepté", "Ta commande " + num + " est payée. Le restaurant est prévenu.");
+                send(order.getOrderId(), client, PAIEMENT, "Paiement accepté", "Ta commande " + num + " est payée. Le restaurant est prévenu.");
                 sendToOwner(order, "Nouvelle commande", "La commande " + num + " est payée : tu peux l'accepter.");
             }
             case "payment.failed" ->
-                send(client, PAIEMENT, "Paiement refusé", "Le paiement de la commande " + num + " a échoué. Tu peux réessayer.");
+                send(order.getOrderId(), client, PAIEMENT, "Paiement refusé", "Le paiement de la commande " + num + " a échoué. Tu peux réessayer.");
             case "payment.refunded" ->
-                send(client, PAIEMENT, "Remboursement effectué", "La commande " + num + " a été remboursée.");
+                send(order.getOrderId(), client, PAIEMENT, "Remboursement effectué", "La commande " + num + " a été remboursée.");
             case "order.cancelled" -> {
-                send(client, COMMANDE, "Commande annulée", "La commande " + num + " a été annulée.");
+                send(order.getOrderId(), client, COMMANDE, "Commande annulée", "La commande " + num + " a été annulée.");
                 if (order.isPaid()) {   // non payée : le restaurateur ne l'a jamais vue
                     sendToOwner(order, "Commande annulée", "La commande " + num + " a été annulée.");
                 }
@@ -72,9 +75,9 @@ public class EventNotifier {
     private void onOrderStatus(String status, OrderContext order, String num) {
         String client = order.getClientId();
         switch (String.valueOf(status)) {
-            case "ACCEPTED" -> send(client, COMMANDE, "Commande acceptée", "Le restaurant prépare ta commande " + num + ".");
+            case "ACCEPTED" -> send(order.getOrderId(), client, COMMANDE, "Commande acceptée", "Le restaurant prépare ta commande " + num + ".");
             case "READY" -> {
-                send(client, COMMANDE, "Commande prête", "Ta commande " + num + " attend le livreur.");
+                send(order.getOrderId(), client, COMMANDE, "Commande prête", "Ta commande " + num + " attend le livreur.");
                 sendToCourier(order, "Commande à récupérer", "La commande " + num + " est prête au restaurant.");
             }
             default -> { }
@@ -85,11 +88,11 @@ public class EventNotifier {
         String client = order.getClientId();
         switch (String.valueOf(status)) {
             case "ASSIGNED" -> {
-                send(client, LIVRAISON, "Livreur trouvé", "Un livreur s'occupe de ta commande " + num + ".");
+                send(order.getOrderId(), client, LIVRAISON, "Livreur trouvé", "Un livreur s'occupe de ta commande " + num + ".");
                 sendToCourier(order, "Nouvelle livraison", "La commande " + num + " t'est confiée.");
             }
-            case "ON_THE_WAY" -> send(client, LIVRAISON, "Ta commande est en route", "Le livreur arrive avec ta commande " + num + ".");
-            case "DELIVERED" -> send(client, LIVRAISON, "Commande livrée", "Bon appétit ! Tu peux donner ton avis sur la commande " + num + ".");
+            case "ON_THE_WAY" -> send(order.getOrderId(), client, LIVRAISON, "Ta commande est en route", "Le livreur arrive avec ta commande " + num + ".");
+            case "DELIVERED" -> send(order.getOrderId(), client, LIVRAISON, "Commande livrée", "Bon appétit ! Tu peux donner ton avis sur la commande " + num + ".");
             default -> { }
         }
     }
@@ -97,25 +100,26 @@ public class EventNotifier {
     private void onReclamation(FoodgoEvent e) {
         String num = "n°" + e.reclamationId();
         switch (String.valueOf(e.status())) {
-            case "EN_COURS" -> send(e.clientId(), RECLAMATION, "Réclamation en cours", "Le support traite ta réclamation " + num + ".");
-            case "RESOLUE" -> send(e.clientId(), RECLAMATION, "Réclamation résolue", "Ta réclamation " + num + " est résolue.");
-            case "REJETEE" -> send(e.clientId(), RECLAMATION, "Réclamation rejetée", "Ta réclamation " + num + " a été rejetée.");
+            case "EN_COURS" -> send(e.reclamationId(), e.clientId(), RECLAMATION, "Réclamation en cours", "Le support traite ta réclamation " + num + ".");
+            case "RESOLUE" -> send(e.reclamationId(), e.clientId(), RECLAMATION, "Réclamation résolue", "Ta réclamation " + num + " est résolue.");
+            case "REJETEE" -> send(e.reclamationId(), e.clientId(), RECLAMATION, "Réclamation rejetée", "Ta réclamation " + num + " a été rejetée.");
             default -> { }
         }
     }
 
-    private void send(String userId, NotificationType type, String title, String body) {
+    /** targetId : la commande ou la réclamation à ouvrir quand on clique. */
+    private void send(Long targetId, String userId, NotificationType type, String title, String body) {
         if (userId == null) {
             log.warn("Destinataire inconnu, notification ignorée : {} - {}", title, body);
         } else if (preferences.accepts(userId, type)) {
-            notifications.create(userId, type, title, body);
+            notifications.create(userId, type, title, body, targetId);
         }
     }
 
     /** Pas encore de livreur : personne à prévenir. */
     private void sendToCourier(OrderContext order, String title, String body) {
         if (order.getCourierUserId() != null) {
-            send(order.getCourierUserId(), LIVRAISON, title, body);
+            send(order.getOrderId(), order.getCourierUserId(), LIVRAISON, title, body);
         }
     }
 
@@ -134,7 +138,7 @@ public class EventNotifier {
                     order.getOrderId(), ex.getMessage());
             return;
         }
-        send(owner, COMMANDE, title, body);
+        send(order.getOrderId(), owner, COMMANDE, title, body);
     }
 
     private OrderContext remember(FoodgoEvent e) {

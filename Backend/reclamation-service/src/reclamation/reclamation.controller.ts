@@ -1,5 +1,5 @@
 import {
-  Body, Controller, Get, Param, ParseEnumPipe, ParseIntPipe, Patch, Post, Query, UseGuards,
+  Body, Controller, Delete, Get, HttpCode, Param, ParseEnumPipe, ParseIntPipe, Patch, Post, Query, UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ReclamationService } from './reclamation.service.js';
@@ -77,5 +77,29 @@ export class ReclamationController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.service.addMessage(id, dto.text, user);
+  }
+
+  @Patch(':id/messages/:messageId')
+  @Roles('CLIENT', 'ADMIN')
+  @ApiOperation({ summary: 'Modifier son propre message (chat ouvert)' })
+  updateMessage(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('messageId', ParseIntPipe) messageId: number,
+    @Body() dto: SendMessageDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.service.updateMessage(id, messageId, dto.text, user);
+  }
+
+  @Delete(':id/messages/:messageId')
+  @HttpCode(204)
+  @Roles('CLIENT', 'ADMIN')
+  @ApiOperation({ summary: 'Supprimer son propre message (chat ouvert)' })
+  deleteMessage(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('messageId', ParseIntPipe) messageId: number,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.service.deleteMessage(id, messageId, user);
   }
 }

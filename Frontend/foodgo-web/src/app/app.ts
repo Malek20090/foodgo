@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { EMPTY, catchError, exhaustMap, filter, timer } from 'rxjs';
 import { AuthService } from './core/auth.service';
 import { ThemeService } from './core/theme.service';
@@ -24,6 +24,7 @@ export class App {
   protected readonly cart = inject(CartService);
   protected readonly toast = inject(ToastService);
   private readonly notifApi = inject(NotificationApi);
+  private readonly router = inject(Router);
 
   protected readonly notifOpen = signal(false);
   protected readonly notifs = signal<AppNotification[]>([]);
@@ -87,7 +88,24 @@ export class App {
     this.notifApi.readAll().subscribe(() => this.notifs.update((ns) => ns.map((n) => ({ ...n, read: true }))));
   }
 
-  protected read(n: AppNotification): void {
+  /** Clic : marquer comme lue et ouvrir la page concernée. */
+  protected open(n: AppNotification): void {
+    this.read(n);
+    if (!n.targetId) return;   // annonce : pas de page à ouvrir
+    this.notifOpen.set(false);
+    switch (this.auth.mainRole()) {
+      case 'RESTAURANT_OWNER': this.router.navigate(['/resto']); break;
+      case 'COURIER': this.router.navigate(['/livreur']); break;
+      case 'ADMIN':
+        if (n.type === 'RECLAMATION') this.router.navigate(['/admin/reclamations'], { queryParams: { reclamation: n.targetId } });
+        break;
+      case 'CLIENT':
+        if (n.type === 'RECLAMATION') this.router.navigate(['/support'], { queryParams: { reclamation: n.targetId } });
+        else this.router.navigate(['/commandes', n.targetId]);
+    }
+  }
+
+  private read(n: AppNotification): void {
     if (n.read) return;
     this.notifApi.read(n.id).subscribe(() =>
       this.notifs.update((ns) => ns.map((x) => (x.id === n.id ? { ...x, read: true } : x))));

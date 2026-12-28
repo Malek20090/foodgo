@@ -15,6 +15,8 @@ Réclamations d'un client sur une commande (retard, plat manquant ou erroné…)
 | GET | `/{id}` | CLIENT (la sienne), ADMIN | Détail |
 | PATCH | `/{id}/status` | ADMIN | `{ status }` : OUVERTE → EN_COURS → RESOLUE / REJETEE |
 | POST | `/{id}/messages` | CLIENT (la sienne), ADMIN | Message du chat `{ text }` (refusé si clôturée) |
+| PATCH | `/{id}/messages/{messageId}` | l'auteur du message | Modifier `{ text }` : le message est marqué « modifié » (refusé si clôturée) |
+| DELETE | `/{id}/messages/{messageId}` | l'auteur du message | Supprimer (refusé si clôturée) |
 
 Swagger : `http://localhost:8088/swagger-ui` (bouton **Authorize** : token de `./scripts/get-token.ps1 client1` ou `admin1`)
 
@@ -24,7 +26,7 @@ Swagger : `http://localhost:8088/swagger-ui` (bouton **Authorize** : token de `.
 - **order-service** (synchrone) : `GET /api/orders/{id}` avec le token du client ; adresse trouvée dans **Eureka** (`ORDER-SERVICE`). 404 / 403 / 503.
 - **RabbitMQ** (asynchrone) : exchange topic `foodgo.events`, routing keys `reclamation.created` et `reclamation.status.changed`.
   JSON : `eventId, type, reclamationId, orderId, clientId, reclamationType, status, previousStatus, occurredAt`.
-- **Chat temps réel** : Socket.IO sur `/api/reclamations/socket.io` (`auth: { token }`), évènements `join`, `leave`, `message` → reçoit `message` et `status`.
+- **Chat temps réel** : Socket.IO sur `/api/reclamations/socket.io` (`auth: { token }`), évènements `join`, `leave`, `message` → reçoit `message`, `message.updated`, `message.deleted` et `status`.
 - **Config Server** : `config-repo/reclamation-service.yml` + `application.yml` (chargés au démarrage).
 
 ## Lancer en local
